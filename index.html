@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>StudyFlip — Language Study Audio Player</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #1f2023;
+      margin: 0;
+      padding: 0;
+      overflow-y: auto;
+    }
+    .custom-scroll {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.25); border-radius: 999px; }
+    .ctrl-btn:active {
+      background-color: #f3f4f6;
+      transform: scale(0.985);
+    }
+    input[type="range"].seek-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      outline: none;
+    }
+    input[type="range"].seek-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #E67E22;
+      cursor: pointer;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    /* Dark Mode Overrides */
+    body.dark-mode { background: #0f1012; }
+    #app-shell.dark-mode { background: #18191c; color: #e5e7eb; }
+    #app-shell.dark-mode section,
+    #app-shell.dark-mode main#tab-main,
+    #app-shell.dark-mode #top-menu-dropdown,
+    #app-shell.dark-mode #paste-modal > div,
+    #app-shell.dark-mode #ai-modal > div {
+      background-color: #18191c !important;
+      color: #e5e7eb !important;
+      border-color: #2f3136 !important;
+    }
+    #app-shell.dark-mode header { background-color: #232428 !important; }
+    #app-shell.dark-mode #control-grid-section { border-color: #2f3136 !important; }
+    #app-shell.dark-mode .divide-neutral-300 > :not([hidden]) ~ :not([hidden]),
+    #app-shell.dark-mode .divide-neutral-200 > :not([hidden]) ~ :not([hidden]),
+    #app-shell.dark-mode .divide-neutral-100 > :not([hidden]) ~ :not([hidden]),
+    #app-shell.dark-mode .border-neutral-300,
+    #app-shell.dark-mode .border-neutral-200,
+    #app-shell.dark-mode .border-neutral-100 {
+      border-color: #2f3136 !important;
+    }
+    #app-shell.dark-mode .ctrl-btn { color: #e5e7eb; background-color: #1f2024; }
+    #app-shell.dark-mode .ctrl-btn:hover { background-color: #2a2c32; }
+    #app-shell.dark-mode #btn-play-pause { background-color: #E67E22; color: #fff; }
+    #app-shell.dark-mode .bg-\[\#F5EFE6\],
+    #app-shell.dark-mode .bg-\[\#F7F5F0\],
+    #app-shell.dark-mode .bg-\[\#FFF8F1\] {
+      background-color: #232428 !important;
+      border-color: #3a3d45 !important;
+    }
+    #app-shell.dark-mode .text-neutral-900,
+    #app-shell.dark-mode .text-neutral-800,
+    #app-shell.dark-mode .text-neutral-700 {
+      color: #f3f4f6 !important;
+    }
+    #app-shell.dark-mode .text-neutral-500,
+    #app-shell.dark-mode .text-neutral-400 {
+      color: #9ca3af !important;
+    }
+    #app-shell.dark-mode .bg-white { background-color: #232428 !important; color: #e5e7eb !important; }
+    #app-shell.dark-mode .bg-\[\#FFF3E6\] { background-color: #33251a !important; }
+    #app-shell.dark-mode .row-ai-note { background-color: #26211c !important; border-color: #7c4d25 !important; color: #f3f4f6 !important; }
+    #app-shell.dark-mode input[type="password"],
+    #app-shell.dark-mode textarea {
+      background-color: #232428 !important;
+      color: #f3f4f6 !important;
+      border-color: #3a3d45 !important;
+    }
+    #app-shell.dark-mode .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+  <!-- App Shell (Mobile-first, centered on desktop) -->
+  <div id="app-shell" class="relative w-full max-w-[440px] h-[100dvh] bg-white flex flex-col shadow-2xl overflow-hidden">
+
+    <!-- 1. TOP HEADER BAR -->
+    <header class="bg-[#4a4a4a] text-white px-3 py-2.5 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-full bg-[#E67E22] flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/>
+          </svg>
+        </div>
+        <span class="font-semibold text-[16px] tracking-tight truncate">StudyFlip</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <button id="btn-dark-toggle" title="Dark Mode ON/OFF" class="p-2 rounded hover:bg-white/10 active:bg-white/20 transition">
+          <svg id="icon-moon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg id="icon-sun" class="w-5 h-5 hidden text-orange-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+        <button id="btn-mute" title="Mute / Unmute" class="p-2 rounded hover:bg-white/10 active:bg-white/20 transition">
+          <svg id="icon-vol-on" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="icon-vol-off" class="w-5 h-5 hidden text-orange-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+        <button id="btn-menu" title="Menu" class="p-2 rounded hover:bg-white/10 active:bg-white/20 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dropdown Menu for Top-Right Hamburger Button -->
+    <div id="top-menu-dropdown" class="hidden absolute top-12 right-2 w-56 bg-white border border-neutral-200 rounded-xl shadow-xl z-40 overflow-hidden text-[13px] text-neutral-800">
+      <button id="menu-api-key" class="w-full px-3.5 py-2.5 text-left hover:bg-orange-50 flex items-center justify-between border-b border-neutral-100">
+        <span>Gemini API 키 설정</span>
+        <span id="menu-api-status" class="text-[11px] font-semibold text-neutral-400">미설정</span>
+      </button>
+      <button id="menu-open-script" class="w-full px-3.5 py-2.5 text-left hover:bg-orange-50 flex items-center justify-between border-b border-neutral-100">
+        <span>스크립트 탭 열기</span>
+        <span class="text-[11px] text-neutral-400">SCRIPT</span>
+      </button>
+      <button id="menu-reset-offset" class="w-full px-3.5 py-2.5 text-left hover:bg-orange-50 flex items-center justify-between border-b border-neutral-100">
+        <span>싱크 오프셋 초기화</span>
+        <span class="text-[11px] text-[#D35400]">0ms</span>
+      </button>
+      <button id="menu-reset-subs" class="w-full px-3.5 py-2.5 text-left hover:bg-orange-50 flex items-center justify-between border-b border-neutral-100">
+        <span>저장된 자막 데이터 초기화</span>
+        <span class="text-[11px] text-neutral-400">Reset</span>
+      </button>
+      <button id="menu-help" class="w-full px-3.5 py-2.5 text-left hover:bg-orange-50 flex items-center justify-between">
+        <span>사용법 안내</span>
+        <span class="text-[11px] text-neutral-400">?</span>
+      </button>
+    </div>
+
+    <!-- 2. TRACK INFO AREA -->
+    <section class="px-3 pt-2 pb-1.5 bg-white shrink-0 border-b border-neutral-100">
+      <div class="flex items-center justify-between text-[13px] font-medium text-neutral-700 mb-1.5 tabular-nums">
+        <div>
+          <span id="time-current-precise" class="text-neutral-900 font-semibold">0:00.0</span>
+          <span class="mx-1 text-neutral-400">/</span>
+          <span id="time-total-precise">7:00</span>
+          <span id="status-speed" class="ml-1.5 text-neutral-500 text-[12px]">(×1.00)</span>
+        </div>
+        <div id="ab-status-pill" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-[#D35400]">
+          A-B LOOP
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <div class="w-12 h-12 rounded bg-neutral-200 flex items-center justify-center shrink-0 text-neutral-500">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+          </svg>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div id="track-title" class="text-[14px] font-semibold text-neutral-900 truncate leading-tight">
+            The Late Show - John Mulaney (Demo Audio)
+          </div>
+          <div id="track-subtitle" class="text-[11px] text-neutral-500 truncate mt-0.5">
+            English Study • Full Notebook Script Sync
+          </div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btn-prev-track" title="Previous Track" class="w-8 h-8 rounded-full border border-neutral-300 flex items-center justify-center text-neutral-700 hover:bg-neutral-50 active:scale-95 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+            </svg>
+          </button>
+          <button id="btn-next-track" title="Next Track" class="w-8 h-8 rounded-full border border-neutral-300 flex items-center justify-center text-neutral-700 hover:bg-neutral-50 active:scale-95 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SEEK & LOCK BAR -->
+    <section class="px-3 py-1.5 bg-white shrink-0">
+      <div class="bg-[#F5EFE6] rounded-full px-3 py-1 flex items-center gap-2 border border-[#EAE0D2]">
+        <span id="bar-time-current" class="text-[11px] font-medium text-neutral-600 tabular-nums w-9">0:00</span>
+        <div class="flex-1 flex items-center gap-2">
+          <div class="relative flex-1 flex items-center">
+            <!-- Visual A-B Loop Range Highlight -->
+            <div id="ab-range-highlight" class="hidden absolute h-[4px] bg-[#E67E22]/85 rounded-full pointer-events-none z-0" style="left: 0%; width: 0%;"></div>
+            <input id="seek-slider" type="range" min="0" max="420" step="0.1" value="0" class="seek-slider relative z-10 w-full bg-transparent" />
+          </div>
+          <button id="btn-lock" title="Lock / Unlock Controls" class="p-1 text-neutral-500 hover:text-neutral-800 rounded transition">
+            <svg id="icon-unlock" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
+            </svg>
+            <svg id="icon-lock" class="w-4 h-4 hidden text-[#E67E22]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </button>
+        </div>
+        <span id="bar-time-total" class="text-[11px] font-medium text-neutral-600 tabular-nums w-9 text-right">7:00</span>
+      </div>
+    </section>
+
+    <!-- 3.5 ALWAYS-VISIBLE LIVE SENTENCE BAR (with prev/next context) -->
+    <section id="live-sentence-bar" class="px-2 pb-1.5 bg-white shrink-0">
+      <div class="bg-[#FFF8F1] border border-[#F0C89E] rounded-lg px-2.5 py-1.5 flex items-center gap-2">
+        <button id="btn-live-open-script" title="Open SCRIPT tab & center" class="shrink-0 flex flex-col items-center justify-center bg-[#E67E22] text-white rounded px-1.5 py-1 min-w-[48px] active:scale-95 transition">
+          <span id="live-line-num" class="text-[10px] font-bold leading-none tabular-nums">#1</span>
+          <span id="live-line-range" class="text-[8px] opacity-90 leading-tight mt-0.5 tabular-nums">0:00-0:04</span>
+        </button>
+        <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+          <div id="live-prev-text" class="text-[10px] leading-tight text-neutral-400 truncate cursor-pointer"></div>
+          <div id="live-sentence-text" class="text-[12px] leading-snug text-neutral-900 font-semibold line-clamp-2 cursor-pointer">
+            Hey everybody, welcome back to the Late Show.
+          </div>
+          <div id="live-next-text" class="text-[10px] leading-tight text-neutral-400 truncate cursor-pointer"></div>
+        </div>
+        <button id="btn-live-loop" title="Loop current sentence (A-B)" class="shrink-0 text-[10px] font-bold px-2 py-1.5 rounded border border-[#E67E22] text-[#D35400] bg-white hover:bg-orange-50 active:scale-95 transition">
+          Loop
+        </button>
+      </div>
+      <!-- Simulation Banner (auto-hidden for real local audio) -->
+      <div id="sim-banner" class="mt-1 px-1 flex items-center justify-between text-[10px] text-neutral-500">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="px-1.5 py-0.5 rounded bg-orange-100 text-[#D35400] font-bold text-[9px] tracking-wider">DEMO</span>
+          <span>타이머 시뮬레이션 트랙</span>
+        </span>
+        <button id="btn-quick-sim" class="font-semibold text-[#D35400] hover:underline">▶ 바로 시작</button>
+      </div>
+    </section>
+
+    <!-- 4. CONTROL GRID (EarFlip-style, collapsible) -->
+    <section id="control-grid-section" class="relative bg-white border-t border-b border-neutral-300 shrink-0 select-none">
+      <!-- Lock Overlay -->
+      <div id="lock-overlay" class="hidden absolute inset-0 bg-white/60 backdrop-blur-[1px] z-20 flex items-center justify-center">
+        <div class="bg-neutral-900/85 text-white text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow">
+          <svg class="w-3.5 h-3.5 text-[#E67E22]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span>잠금됨</span>
+        </div>
+      </div>
+
+      <!-- Row 1: AOB | Up | Down | Speed -->
+      <div class="grid grid-cols-4 divide-x divide-neutral-300 border-b border-neutral-300 h-14">
+        <button id="btn-aob" class="ctrl-btn font-bold text-[18px] tracking-tight text-neutral-800 flex items-center justify-center hover:bg-neutral-50">
+          A<span class="text-[#E67E22] mx-0.5 text-[15px]">O</span>B
+        </button>
+        <button id="btn-jump-up" title="Previous Line" class="ctrl-btn text-neutral-800 flex items-center justify-center hover:bg-neutral-50">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-7 7h4v9h6v-9h4z"/></svg>
+        </button>
+        <button id="btn-jump-down" title="Next Line" class="ctrl-btn text-neutral-800 flex items-center justify-center hover:bg-neutral-50">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20l7-7h-4V4H9v9H5z"/></svg>
+        </button>
+        <button id="btn-speed" class="ctrl-btn font-semibold text-[18px] text-neutral-800 flex items-center justify-center tabular-nums hover:bg-neutral-50">
+          ×1.00
+        </button>
+      </div>
+
+      <!-- Row 2: A- | A+ | B- | B+ | Shuffle | Repeat -->
+      <div class="grid grid-cols-6 divide-x divide-neutral-300 border-b border-neutral-300 h-12">
+        <button id="btn-a-minus" class="ctrl-btn font-bold text-[15px] text-neutral-300 flex items-center justify-center hover:bg-neutral-50">A−</button>
+        <button id="btn-a-plus" class="ctrl-btn font-bold text-[15px] text-neutral-300 flex items-center justify-center hover:bg-neutral-50">A+</button>
+        <button id="btn-b-minus" class="ctrl-btn font-bold text-[15px] text-neutral-300 flex items-center justify-center hover:bg-neutral-50">B−</button>
+        <button id="btn-b-plus" class="ctrl-btn font-bold text-[15px] text-neutral-300 flex items-center justify-center hover:bg-neutral-50">B+</button>
+        <button id="btn-shuffle" title="Shuffle" class="ctrl-btn text-neutral-400 flex items-center justify-center hover:bg-neutral-50">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
+            <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
+            <line x1="4" y1="4" x2="9" y2="9"/>
+          </svg>
+        </button>
+        <button id="btn-repeat" title="Repeat One" class="ctrl-btn text-neutral-800 flex items-center justify-center hover:bg-neutral-50">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+            <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+            <text x="12" y="14.5" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" font-weight="bold">1</text>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Row 3: Play/Pause | -5 | -3 | +3 | +5 (single compact row) -->
+      <div class="grid grid-cols-5 divide-x divide-neutral-300 h-12">
+        <button id="btn-play-pause" class="ctrl-btn bg-[#3d3d3d] hover:bg-[#333333] text-white flex items-center justify-center">
+          <svg id="icon-play" class="w-6 h-6 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          <svg id="icon-pause" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16"/>
+            <rect x="14" y="4" width="4" height="16"/>
+          </svg>
+        </button>
+        <button id="btn-m5" class="ctrl-btn font-medium text-[15px] text-neutral-800 flex items-center justify-center hover:bg-neutral-50">-5</button>
+        <button id="btn-m3" class="ctrl-btn font-medium text-[15px] text-neutral-800 flex items-center justify-center hover:bg-neutral-50">-3</button>
+        <button id="btn-p3" class="ctrl-btn font-medium text-[15px] text-neutral-800 flex items-center justify-center hover:bg-neutral-50">+3</button>
+        <button id="btn-p5" class="ctrl-btn font-medium text-[15px] text-neutral-800 flex items-center justify-center hover:bg-neutral-50">+5</button>
+      </div>
+    </section>
+
+    <!-- 5. BOTTOM TABS (PLAYLIST | SCRIPT) -->
+    <div class="bg-[#666666] text-neutral-300 flex shrink-0 text-[13px] font-semibold tracking-wider items-stretch">
+      <button id="tab-playlist" class="flex-1 py-2.5 text-center border-b-[3px] border-[#E67E22] text-white transition">
+        PLAYLIST
+      </button>
+      <button id="tab-script" class="flex-1 py-2.5 text-center border-b-[3px] border-transparent text-neutral-300 hover:text-white transition">
+        SCRIPT
+      </button>
+      <button id="btn-toggle-controls" title="컨트롤 접기/펼치기" class="px-3 bg-[#575757] hover:bg-[#4a4a4a] text-white text-[11px] font-semibold border-l border-neutral-500 flex items-center gap-1 transition">
+        <span id="toggle-controls-label">접기</span>
+        <svg id="toggle-controls-icon" class="w-3.5 h-3.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="18 15 12 9 6 15"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- TAB CONTENT AREA -->
+    <main id="tab-main" class="flex-1 min-h-[200px] overflow-y-auto overscroll-contain custom-scroll bg-white relative touch-pan-y">
+      <!-- PLAYLIST VIEW -->
+      <div id="view-playlist" class="divide-y divide-neutral-200 pb-24"></div>
+
+      <!-- SCRIPT VIEW -->
+      <div id="view-script" class="hidden pb-24">
+        <div class="sticky top-0 z-20 bg-[#F7F5F0] border-b border-neutral-200 px-2.5 py-1.5 text-[11px]">
+          <div class="flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1">
+              <span class="text-neutral-500 font-medium">싱크</span>
+              <button id="btn-offset-minus" class="px-1.5 py-0.5 rounded border border-neutral-300 bg-white font-bold text-neutral-700 active:bg-neutral-100">−</button>
+              <span id="offset-label" class="font-semibold text-[#D35400] tabular-nums min-w-[46px] text-center">+0ms</span>
+              <button id="btn-offset-plus" class="px-1.5 py-0.5 rounded border border-neutral-300 bg-white font-bold text-neutral-700 active:bg-neutral-100">+</button>
+              <input id="offset-slider" type="range" min="-1000" max="1000" step="100" value="0" class="w-12 accent-[#E67E22] align-middle ml-0.5" title="Sync Offset (-1000ms to +1000ms)" />
+            </div>
+            <div class="flex items-center gap-1">
+              <button id="btn-stamp-mode" class="px-2 py-0.5 rounded border border-neutral-300 bg-white text-neutral-700 font-semibold transition">
+                Stamp
+              </button>
+              <button id="btn-script-tools" class="px-2 py-0.5 rounded border border-neutral-300 bg-white text-neutral-700 font-semibold hover:border-[#E67E22]">
+                ⋯ 도구
+              </button>
+            </div>
+          </div>
+          <!-- Collapsible Secondary Tools Drawer -->
+          <div id="script-tools-drawer" class="hidden mt-1.5 pt-1.5 border-t border-neutral-200 flex flex-col gap-1.5">
+            <div class="grid grid-cols-5 gap-1">
+              <button id="btn-ai-extract" class="px-1 py-1 rounded border border-[#E67E22] bg-orange-50 text-[#D35400] font-semibold hover:bg-orange-100 text-center">
+                AI 추출
+              </button>
+              <button id="btn-import-sub" class="px-1 py-1 rounded border border-neutral-300 bg-white text-neutral-700 font-medium hover:border-[#E67E22] text-center">
+                가져오기
+              </button>
+              <button id="btn-paste-sub" class="px-1 py-1 rounded border border-neutral-300 bg-white text-neutral-700 font-medium hover:border-[#E67E22] text-center">
+                붙여넣기
+              </button>
+              <button id="btn-export-srt" class="px-1 py-1 rounded border border-neutral-300 bg-white text-neutral-700 font-medium hover:border-[#E67E22] text-center">
+                SRT
+              </button>
+              <button id="btn-export-json" class="px-1 py-1 rounded border border-neutral-300 bg-white text-neutral-700 font-medium hover:border-[#E67E22] text-center">
+                JSON
+              </button>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-neutral-200/70">
+              <span class="text-neutral-500 font-medium">스크립트 글자 크기</span>
+              <div class="flex items-center gap-1">
+                <button id="btn-font-minus" class="px-2 py-0.5 rounded border border-neutral-300 bg-white font-bold text-neutral-700 active:bg-neutral-100">A−</button>
+                <span id="font-size-label" class="font-semibold text-[#D35400] tabular-nums min-w-[34px] text-center">13px</span>
+                <button id="btn-font-plus" class="px-2 py-0.5 rounded border border-neutral-300 bg-white font-bold text-neutral-700 active:bg-neutral-100">A+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="script-list" class="divide-y divide-neutral-100"></div>
+      </div>
+    </main>
+
+    <!-- Floating Jump-to-Current-Sentence Button -->
+    <button id="btn-jump-current-sentence" class="hidden absolute bottom-5 left-4 bg-neutral-900/95 hover:bg-neutral-800 text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-lg flex items-center gap-1.5 z-30 active:scale-95 transition">
+      <span class="w-2 h-2 rounded-full bg-[#E67E22]"></span>
+      <span>현재 문장으로</span>
+    </button>
+
+    <!-- Floating Circular Orange '+' Add Audio Button -->
+    <button id="btn-add-audio" title="Add local audio (.mp3, .m4a, .wav)" class="absolute bottom-5 right-4 w-[52px] h-[52px] rounded-full bg-[#E67E22] hover:bg-[#D35400] text-white shadow-lg flex items-center justify-center active:scale-95 transition z-30">
+      <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+    </button>
+
+    <!-- Hidden Inputs -->
+    <input id="audio-file-input" type="file" accept="audio/*" multiple class="hidden" />
+    <input id="sub-file-input" type="file" accept=".srt,.vtt,.json,.txt,text/plain,application/json" class="hidden" />
+    <audio id="audio-el" preload="metadata"></audio>
+
+    <!-- Paste Script Modal -->
+    <div id="paste-modal" class="hidden absolute inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-xl w-full max-w-sm p-4 shadow-2xl flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm text-neutral-900">대본 / 스크립트 붙여넣기</h3>
+          <button id="btn-close-paste" class="text-neutral-400 hover:text-neutral-700 text-lg leading-none">&times;</button>
+        </div>
+        <p class="text-[11px] text-neutral-500">
+          시간 정보가 없는 일반 텍스트를 줄바꿈 단위로 붙여넣으면, 현재 오디오 길이에 맞춰 자동으로 시간을 배분해 줍니다.
+        </p>
+        <textarea id="paste-textarea" rows="8" placeholder="여기에 영어 대본이나 스크립트를 붙여넣으세요..." class="w-full border border-neutral-300 rounded-lg p-2.5 text-xs focus:outline-none focus:border-[#E67E22] resize-none"></textarea>
+        <div class="flex justify-end gap-2">
+          <button id="btn-cancel-paste" class="px-3 py-1.5 rounded-lg border border-neutral-300 text-xs font-medium text-neutral-700 hover:bg-neutral-50">취소</button>
+          <button id="btn-apply-paste" class="px-3 py-1.5 rounded-lg bg-[#E67E22] text-white text-xs font-semibold hover:bg-[#D35400]">적용하기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gemini AI Transcription Modal -->
+    <div id="ai-modal" class="hidden absolute inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-xl w-full max-w-sm p-4 shadow-2xl flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm text-neutral-900">AI 오디오 스크립트 추출 (Gemini)</h3>
+          <button id="btn-close-ai" class="text-neutral-400 hover:text-neutral-700 text-lg leading-none">&times;</button>
+        </div>
+        <p class="text-[11px] text-neutral-500 leading-relaxed">
+          로컬 오디오 파일에서 문장과 타임스탬프를 추출합니다. 무료 티어 기준 <strong>10~20분 이내(20MB 이하)</strong> 파일을 권장합니다.
+        </p>
+        <div id="ai-key-group" class="flex flex-col gap-1">
+          <label for="ai-api-key" class="text-[11px] font-semibold text-neutral-700">Gemini API Key (브라우저 로컬 저장)</label>
+          <input id="ai-api-key" type="password" placeholder="AIza..." class="w-full border border-neutral-300 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#E67E22]" />
+        </div>
+        <div id="ai-status" class="hidden text-[11px] px-2.5 py-2 rounded-lg bg-orange-50 text-[#D35400] border border-orange-200"></div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="btn-cancel-ai" class="px-3 py-1.5 rounded-lg border border-neutral-300 text-xs font-medium text-neutral-700 hover:bg-neutral-50">취소</button>
+          <button id="btn-run-ai" class="px-3 py-1.5 rounded-lg bg-[#E67E22] text-white text-xs font-semibold hover:bg-[#D35400]">추출 시작</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- API Key Settings Modal -->
+    <div id="api-key-modal" class="hidden absolute inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-xl w-full max-w-sm p-4 shadow-2xl flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm text-neutral-900">Gemini API 키 설정</h3>
+          <button id="btn-close-api-key" class="text-neutral-400 hover:text-neutral-700 text-lg leading-none">&times;</button>
+        </div>
+        <p class="text-[11px] text-neutral-500 leading-relaxed">
+          한 번만 저장하면 <strong>AI 추출</strong>과 문장별 <strong>💡 AI 해설</strong>에서 입력 없이 바로 사용할 수 있습니다.
+        </p>
+        <div class="flex flex-col gap-1">
+          <label for="settings-api-key" class="text-[11px] font-semibold text-neutral-700">Gemini API Key (브라우저 로컬 저장)</label>
+          <input id="settings-api-key" type="password" placeholder="AIza..." class="w-full border border-neutral-300 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#E67E22]" />
+        </div>
+        <div class="flex justify-between items-center pt-1">
+          <button id="btn-clear-api-key" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-red-500 hover:bg-red-50">삭제</button>
+          <div class="flex gap-2">
+            <button id="btn-cancel-api-key" class="px-3 py-1.5 rounded-lg border border-neutral-300 text-xs font-medium text-neutral-700 hover:bg-neutral-50">취소</button>
+            <button id="btn-save-api-key" class="px-3 py-1.5 rounded-lg bg-[#E67E22] text-white text-xs font-semibold hover:bg-[#D35400]">저장</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="pointer-events-none opacity-0 transition-opacity duration-200 absolute top-16 left-1/2 -translate-x-1/2 bg-neutral-900/90 text-white text-[11px] font-medium px-3 py-1.5 rounded-full shadow-lg z-50 whitespace-nowrap">
+      Ready
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA & CONSTANTS
+    // =========================================================================
+    const speeds = [0.75, 0.85, 1.00, 1.15, 1.25, 1.50, 2.00];
+    const STORAGE_OFFSET_KEY = 'studyflip_sync_offset_ms_v1';
+    const STORAGE_SUBS_KEY = 'studyflip_track_subs_v1';
+    const STORAGE_GEMINI_KEY = 'studyflip_gemini_api_key_v1';
+    const STORAGE_DONE_KEY = 'studyflip_done_segs_v1';
+    const STORAGE_NOTES_KEY = 'studyflip_ai_notes_v1';
+    const STORAGE_DARK_KEY = 'studyflip_dark_mode_v1';
+    const STORAGE_FONT_KEY = 'studyflip_script_font_px_v1';
+    const STORAGE_POS_KEY = 'studyflip_track_pos_v1';
+
+    const rawMulaneyLines = [
+      "Hey everybody, welcome back to the Late Show. You know my guest tonight as a very funny comedian with specials including new in town, Kid Gorgeous, and his newest one, Baby Jay. Please welcome back to the Late Show, John Melany. There you go.",
+      "Nice to be We don't have to know. I was pointing at you. I know. I was pointing at a hand to the audience like like the beef on a tray.",
+      "Hello.",
+      "So, didn't shave. No tie. You've changed.",
+      "I know. That's all that is. Millennia, I remember.",
+      "No, I'm trying. This is I thought this would look nice. I saw people wearing no ties around town and I thought I'm going to wear no tie on Steven's show.",
+      "You look great. I'm not saying you don't look good. It's just not the look I'm used to. You have more more formal John Malany that I'm used to.",
+      "Yes. This is slightly uh less formal, but still very guarded and formal going.",
+      "Well, you and I keep in touch uh casually and occasionally over texts, you know, going on, you know, for reasons uh that we can get into. I I have I have great affection for you and uh but this is the first time we've sat down in person conversation certainly publicly since you set yourself on fire and ran into traffic and that does not that does not generally work out well for people but you seem you seem great. How are you?",
+      "I appreciate that one. It's fun that we both know that that's a Richard Prior reference, but to those not acquainted with it, you just sounded hostile like a burn on my uh on my own on my own journey. Yes. Um yes, since I last saw you, I've uh I've been in a couple drug rehabs. I have been uh this December sober three years. I Thanks. I uh welcomed a wonderful baby boy into the world with my girlfriend Olivia. And and yet Uh, I'm back here",
+      "No, it's been a while. It's really nice to see you. You texted me sometime uh when I was going through a lot and it meant a lot to me cuz uh I don't mean like I worried what you thought of me as if you wouldn't uh have compassion for someone in that situation. But your opinion means a lot to me and when you reached out it it was extra special in in a way. So uh I'm glad I",
+      "I think I think here at very special.",
+      "Um, okay. So, the late the latest special which I saw I saw live at MSG.",
+      "Yes, you did.",
+      "Uh, uh, Baby Jay, it addresses your relapse, your intervention, and your recovery.",
+      "Um, what is it like for you to to write this and share it with the world? Not everybody would do that.",
+      "Um, world sharing wise, uh, that that actually doesn't that's the least difficult part about it for me. I kind of don't have a I have trouble telling maybe three people something personal, but telling like MSG 12,000 people is very comfortable. And that might be a real sickness like that genuinely might be something like this might be easier to reveal a secret.",
+      "100%.",
+      "What's your bank pin number?",
+      "Oh, okay. It's You'd really like it. That's a hint.",
+      "Well, okay. Okay. Then I'll get into something that you and I share.",
+      "I almost want to tell you so I and then I'd change it, but I won't. No, cuz this is this isn't live by the time. I mean, these people probably couldn't get to an ATM before you told me.",
+      "It's also my Roku password, and I don't mess around with that.",
+      "You and I both have a love for this play called A Man for All Seasons.",
+      "Matter of fact, in my phone, speaking of secret things you're not supposed to reveal, I have like some of my famous friends, I have them under fake names. Like like Conan is pale male and and John Stewart is doofus and you are the common man who is a character from the player narrator and when I call you it says the common man is calling.",
+      "Well the the the one of the things I like about that play that we've talked about is that it's a play about the self. In other words, is there some part of you that is you from which you can never retreat? That if you if you gave up that part of yourself, you wouldn't be you anymore. And I think part of uh recovery is introspection and examining the self. What did you learn about you in this process?",
+      "Oh, that's a good question. Um, you mean what did I learn sort of core?",
+      "You can answer any way you want. I am not going to ask it again.",
+      "It was a really good question. Um, what did I learn about myself? I am uh a happy person. I set up I have for some reason set up various obstacles in my own way um to that that that have left me sometimes pretty rod up, pretty disoriented and pretty unhappy. Uh but I am at my core a happy person and it's okay for me to protect that by uh living the life I want to live. I am very lucky. I have a very good life and I don't want to be the I don't want to be the reason that that gets complicated. That makes sense.",
+      "You had in David Burn, the great David Burn does the music for uh Baby Jay.",
+      "I saw you live. I did not see David Burn there. Is this something he just scored later or did he just perform some night?",
+      "He scored it later and he worked with the arranger from one of my favorite solo albums of his, Grown Backwards. And uh I emailed him. Um I just thought, man, I know always busy. He had the amazing show Here Lies Love, which is right next door open up. So fantastic. Um, and I thought, okay, this is, you know, he's a very busy man. He's David Burn, but I asked him, would you want to, would you possibly consider composing some music for this? And he was game.",
+      "What does that do to you? Like, okay, so that's another thing about examining your life, but like when you go like, I mean, I guess I could call David Burn. I mean, I don't He's not. And then he says, yes.",
+      "There's a weird part of being um to achieving a certain level of success in your business that you can reach out to other people you you admire. And they say, \"Oh, I'd love to do something with you.\" How do you take that? I have a hard time with my good luck in that regard.",
+      "Oh, yeah. How so? You feel unworthy of it.",
+      "I don't want to bother anybody.",
+      "I suppose unworthy isn't the thing where I don't I maybe that is maybe it's un unworthy, but I also am very quick to hero worship. And so it's not like I suck. It's like this David burn. Why? Why? He doesn't have time. He's got to go be a genius.",
+      "I have decent self-esteem as well, but I would never think someone would be uh would would um I would think anyone would have something better to do than talk to me or hang out with me. That's less about I think I'm the worst and more just I think no, people aren't thinking about me. They have their own lives. They don't want to do this, you know. So, I am also Yeah. Uh uh very reluctant to bother people.",
+      "Did that get uh darker than I meant it to? I don't No, not No, not at all. Do you ever feel like you're bothering me?",
+      "When I texted you about that Anthony Hopkins movie, I was like, you should check this out. Uh I was really nervous. I was like, Stephven's got he got a man, he got a late show and he's got so much to do. I I wondered if you'd be like, I like John, but he should like, you know, it's 10 p.m.",
+      "Boundaries. Yeah. Were you ever Were you ever in A man for all seasons.",
+      "No, but boy, I the part I want to play in A Man for All Seasons. And then for people to enjoy this conversation, you need to go pause right here, watch the entire movie, and come back to the conversation.",
+      "It's about this guy, St. Thomas Moore, who before he was a saint was just Thomas Moore. And he was Henry VII's best friend. He was Henry VIII's best friend. Henry VIII um wants to break away from the Catholic Church to create the I'm glossing over a lot of history, but to get his own wife. He wants to get uh he wants to marry And this means he has to break from the pope. Yes. Uh Thomas Moore disagreed with this because he was chancellor of England at the point he was chancellor of England and Henry VII cut off his head. Now my dad if you Thomas Moore was a great lawyer. The that is absolutely how my dad would like to die is that the king goes you are a great lawyer but you're too Catholic and we need to cut off your head. My dad would be like, \"Oh no, if that's my legacy.\"",
+      "But who the part I want to play, the part I want to play is I want to play the part that I believe it was John Hurt's first part which was as Richard Rich. Who is the one of his like young friends uh who is like a hanger on of his who betrays him. To the court. Like basically it would be like if I betrayed you, right? Exactly. I want to play it because I I I I guess I accuse myself. I always want to play parts that kind of accuse myself of the that publicly accuse me of the thing I privately accuse myself of.",
+      "You think you're like Richard Rich.",
+      "Why I accuse myself of weakness that I think that I actually do not have an ethical core is my fear.",
+      "Oh yeah, I get that fear. You mean like if it was put to the test?",
+      "If I wanted to I wouldn't want to play Thomas Moore because that would be like I want to play Thomas Moore because I'm like Thomas Moore. I identify more with Richard Rich. I mean I imagine that when Punches Pilot had Christ up there and said, \"Who do I release, Barabbus or Christ?\" I'd go, \"Release Barabus.\" I'm I'm pretty sure I would have done the same thing as the crowd. I would have gone with the crowd. That's my fear.",
+      "Yeah, I have that fear, too. Um and when you're faced with getting your head chopped off, it would be pretty stressful.",
+      "Sure. Sure. Exactly. That that moment. There's that great moment where Margaret, his daughter, comes to him in prison and says, \"Dad, just take the oath that the king is the new head of the church and don't mean it.\" And he says, \"When a man takes an oath, he holds him in his hands by like so much water. And if he should open his fingers at that moment, he should lose all hope of ever finding himself again. Some men are incapable of this. But I am loathed to think that your father is one of them.",
+      "And that is that is the thing that I think about all the time is that could I keep an oath?",
+      "I I would honestly that the person I most relate to in that play is Margaret, his daughter, who's like, \"Will you just not like like I get it. You have your principles, but like this guy's cra. For real, he's that crazy. He wants to get married. He wants to slam this woman so much he's going to break from the Pope and cut off your head. Get out of the way.\" I I really relate to her. Uh and I don't mean to say like I I think she has a pragmatism that is interesting and you could see Thomas Moore as someone who uh you know really wanted to be the best guy and and is there something selfish about trying to have such a holier than thou legacy. I ask you, have you ever read or seen Murder in the Cathedral by TS Elliott? Because that's how Tom that's about Thomas Beckett, another Thomas who got his head shot killed. Not he was murdered by the king's men and that was another Henry who killed him. And he has three temptations about like ways he can get ways he can get out of being um killed by the king. And then the fourth temptation comes which he doesn't expect. And the fourth temptation is pride. No, you will die. But you'll be a martyr and a saint and every think you're great. And that's what that's sort of what you're talking about that the pride of being good. Is it possible to be good and not be big about it?",
+      "Right. That's another thing. When you do something good, do you keep it to yourself because you think it I got a TV show, baby. Everything is content. I try to. How about you? Do you keep things to yourself?",
+      "Yeah. If you do something good for someone and you tell other people about it, then it doesn't count. Dissipates. It's like It's like telling people what your birthday wish was.",
+      "Oh, yeah. You can't do that. No. That's a sacred oath. That birthday wish.",
+      "Do you have Do you have any Do you have family birthday traditions?",
+      "No. We have one in my family. And this is the tradition. It comes from my brother Jay. I'm one of 11 kids as you know. And my brother Jay used to say, no matter what who it was, the last candle, and we do this in my family now, too. The last candle that goes out on the cake You always look to see the c last candle because that's the one you you you grab. He goes, \"Oh, take the last candle. Um, make a wish. Break the candle while it's lit.\"",
+      "No, no. It's the last candle to go out. Take the last candle, make a wish, break it, put the candle under your pillow, and in the morning, you'll have a waxy pillow."
+    ];
+
+    function buildProportionalSegments(lines, totalDurationSec) {
+      const weights = lines.map(l => Math.max(8, l.length));
+      const totalWeight = weights.reduce((a, b) => a + b, 0);
+      const totalMs = (totalDurationSec > 0 ? totalDurationSec : 420) * 1000;
+      let cursorMs = 0;
+      return lines.map((text, idx) => {
+        const segMs = idx === lines.length - 1
+          ? Math.max(500, totalMs - cursorMs)
+          : Math.max(800, Math.round((weights[idx] / totalWeight) * totalMs));
+        const startMs = cursorMs;
+        const endMs = Math.min(totalMs, cursorMs + segMs);
+        cursorMs = endMs;
+        return { id: idx + 1, startMs, endMs, text };
+      });
+    }
+
+    const defaultMulaneySegments = buildProportionalSegments(rawMulaneyLines, 420);
+
+    let tracks = [
+      {
+        id: 'demo-mulaney',
+        title: 'The Late Show - John Mulaney (Demo Audio)',
+        subtitle: 'English Study • Full Notebook Script Sync',
+        duration: 420.0,
+        isDemo: true,
+        url: null,
+        segments: defaultMulaneySegments.map(s => ({ ...s }))
+      }
+    ];
+
+    let state = {
+      currentTrackIndex: 0,
+      isPlaying: false,
+      currentTime: 0.0,
+      duration: tracks[0].duration,
+      speedIndex: 2,
+      isMuted: false,
+      isLocked: false,
+      isShuffle: false,
+      isRepeatOne: true,
+      loopA: null,
+      loopB: null,
+      activeTab: 'playlist',
+      activeScriptIndex: 0,
+      syncOffsetMs: 0,
+      stampMode: false,
+      pendingStampStartMs: null,
+      autoScrollPaused: false,
+      subtitleTargetTrackIndex: null,
+      doneMap: {},
+      aiNotesMap: {},
+      expandedNoteKey: null,
+      darkMode: false,
+      scriptFontSize: 13,
+      aiLoadingKey: null,
+      trackPosMap: {}
+    };
+
+    // =========================================================================
+    // DOM REFS
+    // =========================================================================
+    const $ = (id) => document.getElementById(id);
+    const audioEl = $('audio-el');
+    const btnDarkToggle = $('btn-dark-toggle');
+    const iconMoon = $('icon-moon');
+    const iconSun = $('icon-sun');
+    const btnMute = $('btn-mute');
+    const iconVolOn = $('icon-vol-on');
+    const iconVolOff = $('icon-vol-off');
+    const btnMenu = $('btn-menu');
+    const topMenuDropdown = $('top-menu-dropdown');
+    const menuApiKey = $('menu-api-key');
+    const menuApiStatus = $('menu-api-status');
+    const menuOpenScript = $('menu-open-script');
+    const menuResetOffset = $('menu-reset-offset');
+    const menuResetSubs = $('menu-reset-subs');
+    const menuHelp = $('menu-help');
+
+    const timeCurrentPrecise = $('time-current-precise');
+    const timeTotalPrecise = $('time-total-precise');
+    const statusSpeed = $('status-speed');
+    const abStatusPill = $('ab-status-pill');
+    const trackTitleEl = $('track-title');
+    const trackSubtitleEl = $('track-subtitle');
+    const btnPrevTrack = $('btn-prev-track');
+    const btnNextTrack = $('btn-next-track');
+
+    const barTimeCurrent = $('bar-time-current');
+    const barTimeTotal = $('bar-time-total');
+    const seekSlider = $('seek-slider');
+    const abRangeHighlight = $('ab-range-highlight');
+    const btnLock = $('btn-lock');
+    const iconUnlock = $('icon-unlock');
+    const iconLock = $('icon-lock');
+    const lockOverlay = $('lock-overlay');
+
+    const btnLiveOpenScript = $('btn-live-open-script');
+    const liveLineNum = $('live-line-num');
+    const liveLineRange = $('live-line-range');
+    const livePrevText = $('live-prev-text');
+    const liveSentenceText = $('live-sentence-text');
+    const liveNextText = $('live-next-text');
+    const btnLiveLoop = $('btn-live-loop');
+    const simBanner = $('sim-banner');
+    const btnQuickSim = $('btn-quick-sim');
+
+    const controlGridSection = $('control-grid-section');
+    const btnAob = $('btn-aob');
+    const btnJumpUp = $('btn-jump-up');
+    const btnJumpDown = $('btn-jump-down');
+    const btnSpeed = $('btn-speed');
+    const btnAMinus = $('btn-a-minus');
+    const btnAPlus = $('btn-a-plus');
+    const btnBMinus = $('btn-b-minus');
+    const btnBPlus = $('btn-b-plus');
+    const btnShuffle = $('btn-shuffle');
+    const btnRepeat = $('btn-repeat');
+    const btnPlayPause = $('btn-play-pause');
+    const iconPlay = $('icon-play');
+    const iconPause = $('icon-pause');
+    const btnM5 = $('btn-m5');
+    const btnM3 = $('btn-m3');
+    const btnP3 = $('btn-p3');
+    const btnP5 = $('btn-p5');
+
+    const tabPlaylist = $('tab-playlist');
+    const tabScript = $('tab-script');
+    const btnToggleControls = $('btn-toggle-controls');
+    const toggleControlsLabel = $('toggle-controls-label');
+    const toggleControlsIcon = $('toggle-controls-icon');
+    const tabMainEl = $('tab-main');
+    const viewPlaylist = $('view-playlist');
+    const viewScript = $('view-script');
+
+    const btnOffsetMinus = $('btn-offset-minus');
+    const btnOffsetPlus = $('btn-offset-plus');
+    const offsetLabel = $('offset-label');
+    const offsetSlider = $('offset-slider');
+    const btnStampMode = $('btn-stamp-mode');
+    const btnScriptTools = $('btn-script-tools');
+    const scriptToolsDrawer = $('script-tools-drawer');
+    const btnAiExtract = $('btn-ai-extract');
+    const btnImportSub = $('btn-import-sub');
+    const btnPasteSub = $('btn-paste-sub');
+    const btnExportSrt = $('btn-export-srt');
+    const btnExportJson = $('btn-export-json');
+    const btnFontMinus = $('btn-font-minus');
+    const btnFontPlus = $('btn-font-plus');
+    const fontSizeLabel = $('font-size-label');
+    const scriptListEl = $('script-list');
+
+    const btnJumpCurrentSentence = $('btn-jump-current-sentence');
+    const btnAddAudio = $('btn-add-audio');
+    const audioFileInput = $('audio-file-input');
+    const subFileInput = $('sub-file-input');
+
+    const pasteModal = $('paste-modal');
+    const btnClosePaste = $('btn-close-paste');
+    const btnCancelPaste = $('btn-cancel-paste');
+    const btnApplyPaste = $('btn-apply-paste');
+    const pasteTextarea = $('paste-textarea');
+
+    const aiModal = $('ai-modal');
+    const btnCloseAi = $('btn-close-ai');
+    const btnCancelAi = $('btn-cancel-ai');
+    const btnRunAi = $('btn-run-ai');
+    const aiKeyGroup = $('ai-key-group');
+    const aiApiKeyInput = $('ai-api-key');
+    const aiStatusEl = $('ai-status');
+
+    const apiKeyModal = $('api-key-modal');
+    const btnCloseApiKey = $('btn-close-api-key');
+    const btnCancelApiKey = $('btn-cancel-api-key');
+    const btnSaveApiKey = $('btn-save-api-key');
+    const btnClearApiKey = $('btn-clear-api-key');
+    const settingsApiKeyInput = $('settings-api-key');
+    const toastEl = $('toast');
+
+    // =========================================================================
+    // HELPERS & CORE FUNCTIONS
+    // =========================================================================
+    let demoTimer = null;
+    let toastTimer = null;
+    let audioCtx = null;
+
+    function showToast(msg) {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0');
+      toastEl.classList.add('opacity-100');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('opacity-100');
+        toastEl.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function getCurrentTrack() {
+      return tracks[state.currentTrackIndex] || null;
+    }
+
+    function formatTime(sec, precise = false) {
+      const s = Math.max(0, Number(sec) || 0);
+      const mins = Math.floor(s / 60);
+      const rem = s - mins * 60;
+      const whole = Math.floor(rem);
+      const frac = Math.floor((rem - whole) * 10);
+      return precise
+        ? `${mins}:${String(whole).padStart(2, '0')}.${frac}`
+        : `${mins}:${String(whole).padStart(2, '0')}`;
+    }
+
+    function formatSrtTime(ms) {
+      const total = Math.max(0, Math.round(Number(ms) || 0));
+      const h = Math.floor(total / 3600000);
+      const m = Math.floor((total % 3600000) / 60000);
+      const s = Math.floor((total % 60000) / 1000);
+      const rem = total % 1000;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(rem).padStart(3, '0')}`;
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType || 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast('해설이 클립보드에 복사되었습니다');
+    }
+
+    function normalizeAudioMimeType(file) {
+      const name = String(file?.name || '').toLowerCase();
+      const raw = String(file?.type || '').toLowerCase();
+      if (raw === 'audio/mp3' || name.endsWith('.mp3')) return 'audio/mpeg';
+      if (raw === 'audio/x-m4a' || name.endsWith('.m4a')) return 'audio/mp4';
+      if (name.endsWith('.wav')) return 'audio/wav';
+      if (name.endsWith('.ogg')) return 'audio/ogg';
+      if (name.endsWith('.webm')) return 'audio/webm';
+      if (name.endsWith('.flac')) return 'audio/flac';
+      return raw || 'audio/mpeg';
+    }
+
+    function playStampChime() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.12);
+      } catch (e) {}
+    }
+
+    function loadPersistedState() {
+      try {
+        const savedOffset = localStorage.getItem(STORAGE_OFFSET_KEY);
+        if (savedOffset !== null) state.syncOffsetMs = parseInt(savedOffset, 10) || 0;
+
+        const savedDark = localStorage.getItem(STORAGE_DARK_KEY);
+        state.darkMode = savedDark === '1';
+
+        const savedFont = localStorage.getItem(STORAGE_FONT_KEY);
+        if (savedFont !== null) state.scriptFontSize = Math.min(20, Math.max(11, parseInt(savedFont, 10) || 13));
+
+        const savedDone = localStorage.getItem(STORAGE_DONE_KEY);
+        if (savedDone) state.doneMap = JSON.parse(savedDone) || {};
+
+        const savedNotes = localStorage.getItem(STORAGE_NOTES_KEY);
+        if (savedNotes) state.aiNotesMap = JSON.parse(savedNotes) || {};
+
+        const savedPos = localStorage.getItem(STORAGE_POS_KEY);
+        if (savedPos) state.trackPosMap = JSON.parse(savedPos) || {};
+
+        const savedSubs = localStorage.getItem(STORAGE_SUBS_KEY);
+        if (savedSubs) {
+          const parsed = JSON.parse(savedSubs);
+          if (parsed && typeof parsed === 'object') {
+            tracks.forEach(t => {
+              if (Array.isArray(parsed[t.id]) && parsed[t.id].length) {
+                t.segments = parsed[t.id];
+              }
+            });
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveTrackSegments(track) {
+      if (!track || !track.id) return;
+      try {
+        const raw = localStorage.getItem(STORAGE_SUBS_KEY);
+        const map = raw ? JSON.parse(raw) : {};
+        map[track.id] = track.segments || [];
+        localStorage.setItem(STORAGE_SUBS_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    let lastPosSaveTs = 0;
+    function saveTrackPosition(track, sec, force = false) {
+      if (!track || !track.id) return;
+      const now = Date.now();
+      if (!force && now - lastPosSaveTs < 1500) return;
+      lastPosSaveTs = now;
+      const pos = Math.max(0, Number(sec) || 0);
+      state.trackPosMap[track.id] = pos;
+      try {
+        localStorage.setItem(STORAGE_POS_KEY, JSON.stringify(state.trackPosMap));
+      } catch (e) {}
+    }
+
+    function applyDarkMode() {
+      document.body.classList.toggle('dark-mode', state.darkMode);
+      const appShell = $('app-shell');
+      if (appShell) appShell.classList.toggle('dark-mode', state.darkMode);
+      if (iconMoon) iconMoon.classList.toggle('hidden', state.darkMode);
+      if (iconSun) iconSun.classList.toggle('hidden', !state.darkMode);
+      try { localStorage.setItem(STORAGE_DARK_KEY, state.darkMode ? '1' : '0'); } catch (e) {}
+    }
+
+    function applyScriptFontSize() {
+      if (fontSizeLabel) fontSizeLabel.textContent = `${state.scriptFontSize}px`;
+      try { localStorage.setItem(STORAGE_FONT_KEY, String(state.scriptFontSize)); } catch (e) {}
+      if (state.activeTab === 'script') renderScript();
+    }
+
+    function updateApiKeyStatusUI() {
+      let hasKey = false;
+      try { hasKey = Boolean((localStorage.getItem(STORAGE_GEMINI_KEY) || '').trim()); } catch (e) {}
+      if (menuApiStatus) {
+        menuApiStatus.textContent = hasKey ? '저장됨' : '미설정';
+        menuApiStatus.classList.toggle('text-[#D35400]', hasKey);
+        menuApiStatus.classList.toggle('text-neutral-400', !hasKey);
+      }
+    }
+
+    function openApiKeyModal() {
+      try { settingsApiKeyInput.value = localStorage.getItem(STORAGE_GEMINI_KEY) || ''; } catch (e) {}
+      apiKeyModal.classList.remove('hidden');
+    }
+
+    function closeApiKeyModal() {
+      apiKeyModal.classList.add('hidden');
+    }
+
+    function setSyncOffset(ms) {
+      state.syncOffsetMs = Math.max(-1000, Math.min(1000, Math.round(ms / 100) * 100));
+      try { localStorage.setItem(STORAGE_OFFSET_KEY, String(state.syncOffsetMs)); } catch (e) {}
+      updateOffsetUI();
+      syncActiveScriptIndex(true);
+    }
+
+    function updateOffsetUI() {
+      const sign = state.syncOffsetMs >= 0 ? '+' : '';
+      if (offsetLabel) offsetLabel.textContent = `${sign}${state.syncOffsetMs}ms`;
+      if (offsetSlider) offsetSlider.value = String(state.syncOffsetMs);
+    }
+
+    function updateTimeUI() {
+      const cur = Math.max(0, state.currentTime || 0);
+      const dur = Math.max(0, state.duration || 0);
+      if (timeCurrentPrecise) timeCurrentPrecise.textContent = formatTime(cur, true);
+      if (timeTotalPrecise) timeTotalPrecise.textContent = formatTime(dur, false);
+      if (barTimeCurrent) barTimeCurrent.textContent = formatTime(cur, false);
+      if (barTimeTotal) barTimeTotal.textContent = formatTime(dur, false);
+      if (statusSpeed) statusSpeed.textContent = `(×${speeds[state.speedIndex].toFixed(2)})`;
+      if (btnSpeed) btnSpeed.textContent = `×${speeds[state.speedIndex].toFixed(2)}`;
+      if (seekSlider) {
+        seekSlider.max = String(dur > 0 ? dur : 1);
+        seekSlider.value = String(Math.min(cur, dur > 0 ? dur : 1));
+      }
+      updateABUI();
+    }
+
+    function updateABUI() {
+      const hasA = state.loopA !== null;
+      const hasB = state.loopB !== null;
+      const active = hasA && hasB;
+
+      [btnAMinus, btnAPlus].forEach(b => {
+        if (!b) return;
+        b.classList.toggle('text-neutral-800', hasA);
+        b.classList.toggle('text-neutral-300', !hasA);
+      });
+      [btnBMinus, btnBPlus].forEach(b => {
+        if (!b) return;
+        b.classList.toggle('text-neutral-800', hasB);
+        b.classList.toggle('text-neutral-300', !hasB);
+      });
+      if (abStatusPill) abStatusPill.classList.toggle('hidden', !active);
+      if (abRangeHighlight) {
+        if (active && state.duration > 0) {
+          const left = (state.loopA / state.duration) * 100;
+          const width = ((state.loopB - state.loopA) / state.duration) * 100;
+          abRangeHighlight.style.left = `${Math.max(0, Math.min(100, left))}%`;
+          abRangeHighlight.style.width = `${Math.max(0, Math.min(100 - left, width))}%`;
+          abRangeHighlight.classList.remove('hidden');
+        } else {
+          abRangeHighlight.classList.add('hidden');
+        }
+      }
+    }
+
+    function updatePlayPauseUI() {
+      if (iconPlay) iconPlay.classList.toggle('hidden', state.isPlaying);
+      if (iconPause) iconPause.classList.toggle('hidden', !state.isPlaying);
+    }
+
+    function stopDemoTimer() {
+      if (demoTimer) {
+        clearInterval(demoTimer);
+        demoTimer = null;
+      }
+    }
+
+    function startDemoTimer() {
+      stopDemoTimer();
+      let last = performance.now();
+      demoTimer = setInterval(() => {
+        if (!state.isPlaying || !getCurrentTrack().isDemo) return;
+        const now = performance.now();
+        const dt = ((now - last) / 1000) * speeds[state.speedIndex];
+        last = now;
+        let next = state.currentTime + dt;
+        if (state.loopA !== null && state.loopB !== null && next >= state.loopB) {
+          next = state.loopA;
+        } else if (next >= state.duration) {
+          if (state.isRepeatOne) {
+            next = 0;
+          } else {
+            nextTrack(true);
+            return;
+          }
+        }
+        state.currentTime = next;
+        updateTimeUI();
+        syncActiveScriptIndex(false);
+        saveTrackPosition(getCurrentTrack(), next);
+      }, 100);
+    }
+
+    function togglePlay() {
+      const track = getCurrentTrack();
+      if (!track) return;
+      state.isPlaying = !state.isPlaying;
+      updatePlayPauseUI();
+      if (track.isDemo) {
+        if (state.isPlaying) startDemoTimer();
+        else stopDemoTimer();
+      } else {
+        if (state.isPlaying) {
+          audioEl.playbackRate = speeds[state.speedIndex];
+          audioEl.play().catch(() => {
+            state.isPlaying = false;
+            updatePlayPauseUI();
+          });
+        } else {
+          audioEl.pause();
+        }
+      }
+    }
+
+    function seekTo(sec) {
+      const dur = state.duration > 0 ? state.duration : 0;
+      const target = Math.max(0, dur > 0 ? Math.min(dur, sec) : sec);
+      state.currentTime = target;
+      const track = getCurrentTrack();
+      if (track && !track.isDemo && !isNaN(target)) {
+        try { audioEl.currentTime = target; } catch (e) {}
+      }
+      saveTrackPosition(track, target, true);
+      updateTimeUI();
+      syncActiveScriptIndex(true);
+    }
+
+    function loadTrack(idx, autoPlay = false) {
+      if (!tracks.length) {
+        stopDemoTimer();
+        audioEl.pause();
+        audioEl.removeAttribute('src');
+        audioEl.load();
+        state.currentTrackIndex = -1;
+        state.isPlaying = false;
+        state.currentTime = 0;
+        state.duration = 0;
+        state.loopA = null;
+        state.loopB = null;
+        state.activeScriptIndex = 0;
+        if (trackTitleEl) trackTitleEl.textContent = '재생할 오디오 파일이 없습니다';
+        if (trackSubtitleEl) trackSubtitleEl.textContent = '우측 하단 + 버튼으로 오디오를 추가하세요';
+        if (simBanner) simBanner.classList.add('hidden');
+        updatePlayPauseUI();
+        updateTimeUI();
+        renderPlaylist();
+        renderScript();
+        updateLiveSentenceBar();
+        return;
+      }
+      const prevTrack = getCurrentTrack();
+      if (prevTrack && state.currentTime > 0) {
+        saveTrackPosition(prevTrack, state.currentTime, true);
+      }
+
+      const normalized = ((idx % tracks.length) + tracks.length) % tracks.length;
+      state.currentTrackIndex = normalized;
+      const track = getCurrentTrack();
+
+      stopDemoTimer();
+      audioEl.pause();
+      state.isPlaying = false;
+      const savedPos = Number(state.trackPosMap[track.id]) || 0;
+      state.currentTime = track.duration > 0 ? Math.min(savedPos, Math.max(0, track.duration - 0.5)) : savedPos;
+      state.loopA = null;
+      state.loopB = null;
+      state.activeScriptIndex = 0;
+      state.duration = track.duration || 0;
+
+      if (trackTitleEl) trackTitleEl.textContent = track.title || 'Untitled';
+      if (trackSubtitleEl) trackSubtitleEl.textContent = track.subtitle || '';
+      if (simBanner) simBanner.classList.toggle('hidden', !track.isDemo);
+
+      if (!track.isDemo && track.url) {
+        audioEl.src = track.url;
+        audioEl.muted = state.isMuted;
+        audioEl.playbackRate = speeds[state.speedIndex];
+      } else {
+        audioEl.removeAttribute('src');
+        audioEl.load();
+      }
+
+      updatePlayPauseUI();
+      updateTimeUI();
+      syncActiveScriptIndex(true);
+      renderPlaylist();
+      renderScript();
+      updateLiveSentenceBar();
+
+      if (state.currentTime > 1) {
+        showToast(`이전 위치에서 이어듣기 (${formatTime(state.currentTime)})`);
+      }
+
+      if (autoPlay) togglePlay();
+    }
+
+    function nextTrack(autoPlay = false) {
+      if (tracks.length <= 1) {
+        loadTrack(0, autoPlay);
+        return;
+      }
+      if (state.isShuffle) {
+        let pick = state.currentTrackIndex;
+        while (pick === state.currentTrackIndex) {
+          pick = Math.floor(Math.random() * tracks.length);
+        }
+        loadTrack(pick, autoPlay);
+      } else {
+        loadTrack(state.currentTrackIndex + 1, autoPlay);
+      }
+    }
+
+    function syncActiveScriptIndex(forceRender = false) {
+      const track = getCurrentTrack();
+      const segs = track?.segments || [];
+      if (!segs.length) return;
+      const adjMs = state.currentTime * 1000 + state.syncOffsetMs;
+      let found = state.activeScriptIndex;
+      for (let i = 0; i < segs.length; i++) {
+        if (adjMs >= segs[i].startMs && adjMs < segs[i].endMs) {
+          found = i;
+          break;
+        }
+      }
+      if (adjMs >= segs[segs.length - 1].startMs) found = segs.length - 1;
+      if (adjMs < segs[0].startMs) found = 0;
+
+      if (found !== state.activeScriptIndex || forceRender) {
+        state.activeScriptIndex = found;
+        updateLiveSentenceBar();
+        if (state.activeTab === 'script') {
+          renderScript();
+          if (!state.autoScrollPaused) scrollActiveScriptIntoCenter(false);
+        }
+      }
+    }
+
+    function updateLiveSentenceBar() {
+      const track = getCurrentTrack();
+      if (!track) {
+        if (liveLineNum) liveLineNum.textContent = '#-';
+        if (liveLineRange) liveLineRange.textContent = '0:00-0:00';
+        if (livePrevText) livePrevText.textContent = '';
+        if (liveSentenceText) liveSentenceText.textContent = '플레이리스트가 비어 있습니다. + 버튼으로 오디오 파일을 추가해 주세요.';
+        if (liveNextText) liveNextText.textContent = '';
+        return;
+      }
+      const segs = track.segments || [];
+      if (!segs.length) {
+        if (liveLineNum) liveLineNum.textContent = '#-';
+        if (liveLineRange) liveLineRange.textContent = '0:00-0:00';
+        if (livePrevText) livePrevText.textContent = '';
+        if (liveSentenceText) liveSentenceText.textContent = '스크립트가 없습니다. SCRIPT 탭에서 AI 추출 또는 가져오기를 이용하세요.';
+        if (liveNextText) liveNextText.textContent = '';
+        return;
+      }
+      const idx = Math.max(0, Math.min(segs.length - 1, state.activeScriptIndex));
+      const cur = segs[idx];
+      const prev = segs[idx - 1];
+      const next = segs[idx + 1];
+      if (liveLineNum) liveLineNum.textContent = `#${idx + 1}`;
+      if (liveLineRange) liveLineRange.textContent = `${formatTime(cur.startMs / 1000)}-${formatTime(cur.endMs / 1000)}`;
+      if (livePrevText) livePrevText.textContent = prev ? prev.text : '';
+      if (liveSentenceText) liveSentenceText.textContent = cur.text;
+      if (liveNextText) liveNextText.textContent = next ? next.text : '';
+    }
+
+    function renderPlaylist() {
+      if (!viewPlaylist) return;
+      if (!tracks.length) {
+        viewPlaylist.innerHTML = `
+          <div class="p-8 text-center flex flex-col items-center gap-2 text-neutral-500">
+            <div class="text-[13px] font-medium">플레이리스트가 비어 있습니다.</div>
+            <div class="text-[11px] text-neutral-400">우측 하단 <strong>+</strong> 버튼을 눌러 오디오 파일을 추가해 주세요.</div>
+          </div>
+        `;
+        return;
+      }
+
+      viewPlaylist.innerHTML = '';
+      tracks.forEach((track, idx) => {
+        const isActive = idx === state.currentTrackIndex;
+        const item = document.createElement('div');
+        item.className = `px-3 py-2.5 flex items-center gap-2.5 cursor-pointer transition ${isActive ? 'bg-[#FFF3E6] border-l-4 border-[#E67E22]' : 'hover:bg-neutral-50 border-l-4 border-transparent'}`;
+        item.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="text-[13px] font-semibold text-neutral-900 truncate">${escapeHtml(track.title || 'Untitled')}</div>
+            <div class="text-[11px] text-neutral-500 truncate mt-0.5">${escapeHtml(track.subtitle || '')}</div>
+          </div>
+          <div class="text-[11px] text-neutral-400 tabular-nums shrink-0">${formatTime(track.duration || 0, false)}</div>
+          <button data-del-track="${idx}" title="트랙 삭제" class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-neutral-400 hover:text-red-500 hover:bg-red-50 transition">✕</button>
+        `;
+
+        item.addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-del-track]');
+          if (delBtn) {
+            e.stopPropagation();
+            const removed = tracks.splice(idx, 1)[0];
+            if (removed && removed.url) {
+              try { URL.revokeObjectURL(removed.url); } catch (err) {}
+            }
+            if (!tracks.length) {
+              loadTrack(-1, false);
+            } else if (idx === state.currentTrackIndex) {
+              loadTrack(Math.min(idx, tracks.length - 1), false);
+            } else {
+              if (idx < state.currentTrackIndex) state.currentTrackIndex -= 1;
+              renderPlaylist();
+            }
+            showToast('트랙이 삭제되었습니다.');
+            return;
+          }
+          loadTrack(idx, false);
+        });
+
+        viewPlaylist.appendChild(item);
+      });
+    }
+
+    function scrollActiveScriptIntoCenter(smooth = false) {
+      if (!scriptListEl || !tabMainEl) return;
+      const activeRow = scriptListEl.querySelector(`[data-seg-idx="${state.activeScriptIndex}"]`);
+      if (!activeRow) return;
+      activeRow.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'center' });
+    }
+
+    function renderScript() {
+      if (!scriptListEl) return;
+      const track = getCurrentTrack();
+      if (!track) {
+        scriptListEl.innerHTML = `
+          <div class="p-8 text-center flex flex-col items-center gap-2 text-neutral-500">
+            <div class="text-[13px] font-medium">오디오 파일을 먼저 추가해 주세요.</div>
+            <div class="text-[11px] text-neutral-400">플레이리스트가 비어 있어 스크립트도 비어 있습니다.</div>
+          </div>
+        `;
+        return;
+      }
+      const segs = track.segments || [];
+      if (!segs.length) {
+        scriptListEl.innerHTML = `
+          <div class="p-8 text-center flex flex-col items-center gap-2 text-neutral-500">
+            <div class="text-[13px] font-medium">스크립트가 없습니다.</div>
+            <div class="text-[11px] text-neutral-400">상단 <strong>⋯ 도구</strong>에서 AI 추출 또는 가져오기를 이용하세요.</div>
+          </div>
+        `;
+        return;
+      }
+
+      scriptListEl.innerHTML = '';
+      segs.forEach((seg, idx) => {
+        const isActive = idx === state.activeScriptIndex;
+        const noteKey = `${track.id}:${seg.id}`;
+        const note = state.aiNotesMap[noteKey];
+        const isExpanded = state.expandedNoteKey === noteKey;
+        const isDone = Boolean(state.doneMap[noteKey]);
+        const isLoading = state.aiLoadingKey === noteKey;
+
+        const row = document.createElement('div');
+        row.setAttribute('data-seg-idx', String(idx));
+        row.className = `px-3 py-2.5 transition ${isActive ? 'bg-[#FFF3E6] border-l-4 border-[#E67E22]' : 'hover:bg-neutral-50 border-l-4 border-transparent'}`;
+        row.innerHTML = `
+          <div class="flex items-start gap-2">
+            <button data-seek-idx="${idx}" class="shrink-0 mt-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded ${isActive ? 'bg-[#E67E22] text-white' : 'bg-neutral-200 text-neutral-600'} tabular-nums">
+              #${idx + 1}
+            </button>
+            <div class="flex-1 min-w-0 cursor-pointer" data-seek-idx="${idx}">
+              <div class="text-[10px] text-neutral-400 tabular-nums mb-0.5">${formatTime(seg.startMs / 1000)} - ${formatTime(seg.endMs / 1000)}</div>
+              <div class="leading-snug text-neutral-900 ${isDone ? 'line-through opacity-50' : ''}" style="font-size: ${state.scriptFontSize}px;">
+                ${escapeHtml(seg.text)}
+              </div>
+            </div>
+            <button data-ai-idx="${idx}" title="AI 해설" class="shrink-0 p-1 rounded border border-neutral-200 bg-white text-[12px] hover:border-[#E67E22] ${isLoading ? 'opacity-50 pointer-events-none' : ''}">
+              ${isLoading ? '…' : '💡'}
+            </button>
+          </div>
+          ${note && isExpanded ? `
+            <div class="row-ai-note mt-2 p-2.5 rounded-lg bg-[#FFF8F1] border border-[#F0C89E] text-[12px] text-neutral-800 whitespace-pre-line relative">
+              <button data-copy-note="${idx}" class="absolute top-1.5 right-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded border border-neutral-300 bg-white hover:bg-neutral-50">복사</button>
+              <div class="pr-10">${escapeHtml(note)}</div>
+            </div>
+          ` : ''}
+        `;
+
+        row.addEventListener('click', (e) => {
+          const copyBtn = e.target.closest('[data-copy-note]');
+          if (copyBtn) {
+            e.stopPropagation();
+            if (note) copyTextToClipboard(note);
+            return;
+          }
+          const aiBtn = e.target.closest('[data-ai-idx]');
+          if (aiBtn) {
+            e.stopPropagation();
+            if (note) {
+              state.expandedNoteKey = isExpanded ? null : noteKey;
+              renderScript();
+            } else {
+              explainSegmentWithAI(track, seg);
+            }
+            return;
+          }
+          const seekEl = e.target.closest('[data-seek-idx]');
+          if (seekEl) {
+            if (state.stampMode) {
+              const nowMs = Math.round(state.currentTime * 1000);
+              if (state.pendingStampStartMs === null) {
+                state.pendingStampStartMs = nowMs;
+                playStampChime();
+                showToast(`시작 찍힘: ${formatTime(nowMs / 1000, true)} (끝 지점에서 다시 탭)`);
+              } else {
+                seg.startMs = Math.min(state.pendingStampStartMs, nowMs);
+                seg.endMs = Math.max(state.pendingStampStartMs + 500, nowMs);
+                state.pendingStampStartMs = null;
+                playStampChime();
+                saveTrackSegments(track);
+                renderScript();
+                updateLiveSentenceBar();
+                showToast(`#${idx + 1} 구간이 저장되었습니다.`);
+              }
+              return;
+            }
+            seekTo(seg.startMs / 1000);
+          }
+        });
+
+        scriptListEl.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // SUBTITLE PARSING & GEMINI AI HELPERS
+    // =========================================================================
+    function parseTimecodeToMs(tc) {
+      const m = String(tc || '').trim().replace(',', '.').match(/(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)/);
+      if (!m) return 0;
+      const h = parseInt(m[1] || '0', 10);
+      const min = parseInt(m[2] || '0', 10);
+      const sec = parseFloat(m[3] || '0');
+      return Math.round((h * 3600 + min * 60 + sec) * 1000);
+    }
+
+    function parseSubtitleContent(text, durationSec) {
+      const trimmed = String(text || '').trim();
+      if (!trimmed) return [];
+      if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          const arr = Array.isArray(parsed) ? parsed : (parsed.segments || []);
+          if (arr.length && arr[0].text !== undefined) {
+            return arr.map((s, i) => ({
+              id: s.id || i + 1,
+              startMs: Number(s.startMs ?? s.start * 1000) || 0,
+              endMs: Number(s.endMs ?? s.end * 1000) || 0,
+              text: String(s.text || '').trim()
+            })).filter(s => s.text);
+          }
+        } catch (e) {}
+      }
+      if (/-->/.test(trimmed)) {
+        const blocks = trimmed.split(/\r?\n\s*\r?\n/);
+        const segs = [];
+        for (const block of blocks) {
+          const lines = block.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          const tcIdx = lines.findIndex(l => l.includes('-->'));
+          if (tcIdx === -1) continue;
+          const [startStr, endStr] = lines[tcIdx].split('-->');
+          const body = lines.slice(tcIdx + 1).join(' ').replace(/<[^>]+>/g, '').trim();
+          if (!body) continue;
+          segs.push({
+            id: segs.length + 1,
+            startMs: parseTimecodeToMs(startStr),
+            endMs: parseTimecodeToMs(endStr),
+            text: body
+          });
+        }
+        if (segs.length) return segs;
+      }
+      const lines = trimmed.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      return buildProportionalSegments(lines, durationSec || 420);
+    }
+
+    async function callGeminiWithAutoModel(apiKey, parts, timeoutMs = 90000) {
+      const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+      let lastErr = null;
+      for (const model of models) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts }] }),
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          if (!res.ok) {
+            const errText = await res.text().catch(() => '');
+            lastErr = new Error(`${model} HTTP ${res.status}: ${errText.slice(0, 120)}`);
+            continue;
+          }
+          const data = await res.json();
+          const out = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+          if (out.trim()) return out.trim();
+        } catch (err) {
+          clearTimeout(timer);
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('Gemini API 호출에 실패했습니다.');
+    }
+
+    async function explainSegmentWithAI(track, seg) {
+      let apiKey = '';
+      try { apiKey = (localStorage.getItem(STORAGE_GEMINI_KEY) || '').trim(); } catch (e) {}
+      if (!apiKey) {
+        showToast('먼저 햄버거 메뉴(≡)에서 Gemini API 키를 저장해 주세요.');
+        openApiKeyModal();
+        return;
+      }
+      const noteKey = `${track.id}:${seg.id}`;
+      if (state.aiLoadingKey === noteKey) return;
+      state.aiLoadingKey = noteKey;
+      renderScript();
+
+      try {
+        const prompt = `다음 영어 문장을 한국어 영어 학습자를 위해 간결하게 설명해 주세요.\n문장: "${seg.text}"\n\n반드시 아래 3가지 형식으로만 답변하세요:\n1. 해석: (자연스러운 한국어 해석)\n2. 핵심 표현: (1~3개와 뜻)\n3. 뉘앙스: (한 줄 설명)`;
+        const result = await callGeminiWithAutoModel(apiKey, [{ text: prompt }], 30000);
+        state.aiNotesMap[noteKey] = result;
+        state.expandedNoteKey = noteKey;
+        try { localStorage.setItem(STORAGE_NOTES_KEY, JSON.stringify(state.aiNotesMap)); } catch (e) {}
+        showToast('AI 해설이 생성되었습니다.');
+      } catch (err) {
+        showToast(`AI 해설 오류: ${err.message || '요청 실패'}`);
+      } finally {
+        state.aiLoadingKey = null;
+        renderScript();
+      }
+    }
+
+    // =========================================================================
+    // AUDIO ELEMENT EVENTS
+    // =========================================================================
+    audioEl.addEventListener('loadedmetadata', () => {
+      const track = getCurrentTrack();
+      if (!track || track.isDemo) return;
+      if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+        track.duration = audioEl.duration;
+        state.duration = audioEl.duration;
+      }
+      const savedPos = Number(state.trackPosMap[track.id]) || 0;
+      if (savedPos > 0.5 && state.duration > 0 && savedPos < state.duration - 0.5) {
+        try { audioEl.currentTime = savedPos; } catch (e) {}
+        state.currentTime = savedPos;
+      }
+      updateTimeUI();
+      syncActiveScriptIndex(true);
+      renderPlaylist();
+    });
+
+    audioEl.addEventListener('timeupdate', () => {
+      const track = getCurrentTrack();
+      if (!track || track.isDemo) return;
+      let cur = audioEl.currentTime || 0;
+      if (state.loopA !== null && state.loopB !== null && cur >= state.loopB) {
+        audioEl.currentTime = state.loopA;
+        cur = state.loopA;
+      }
+      state.currentTime = cur;
+      updateTimeUI();
+      syncActiveScriptIndex(false);
+      saveTrackPosition(track, cur);
+    });
+
+    audioEl.addEventListener('ended', () => {
+      const track = getCurrentTrack();
+      if (!track || track.isDemo) return;
+      if (state.isRepeatOne) {
+        audioEl.currentTime = 0;
+        audioEl.play().catch(() => {});
+      } else {
+        nextTrack(true);
+      }
+    });
+
+    // =========================================================================
+    // PLAYBACK, SEEK, A-B LOOP & CONTROL GRID EVENTS
+    // =========================================================================
+    if (btnPlayPause) btnPlayPause.addEventListener('click', togglePlay);
+    if (btnQuickSim) btnQuickSim.addEventListener('click', () => { if (!state.isPlaying) togglePlay(); });
+    if (btnPrevTrack) btnPrevTrack.addEventListener('click', () => loadTrack(state.currentTrackIndex - 1, state.isPlaying));
+    if (btnNextTrack) btnNextTrack.addEventListener('click', () => nextTrack(state.isPlaying));
+
+    if (btnM5) btnM5.addEventListener('click', () => seekTo(state.currentTime - 5));
+    if (btnM3) btnM3.addEventListener('click', () => seekTo(state.currentTime - 3));
+    if (btnP3) btnP3.addEventListener('click', () => seekTo(state.currentTime + 3));
+    if (btnP5) btnP5.addEventListener('click', () => seekTo(state.currentTime + 5));
+
+    if (btnSpeed) {
+      btnSpeed.addEventListener('click', () => {
+        state.speedIndex = (state.speedIndex + 1) % speeds.length;
+        const spd = speeds[state.speedIndex];
+        audioEl.playbackRate = spd;
+        updateTimeUI();
+        showToast(`재생 속도 ×${spd.toFixed(2)}`);
+      });
+    }
+
+    if (seekSlider) {
+      seekSlider.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        if (!Number.isNaN(val)) seekTo(val);
+      });
+    }
+
+    if (btnLock) {
+      btnLock.addEventListener('click', () => {
+        state.isLocked = !state.isLocked;
+        if (iconUnlock) iconUnlock.classList.toggle('hidden', state.isLocked);
+        if (iconLock) iconLock.classList.toggle('hidden', !state.isLocked);
+        if (lockOverlay) lockOverlay.classList.toggle('hidden', !state.isLocked);
+        showToast(state.isLocked ? '컨트롤 잠금됨' : '컨트롤 잠금 해제됨');
+      });
+    }
+
+    if (btnShuffle) {
+      btnShuffle.addEventListener('click', () => {
+        state.isShuffle = !state.isShuffle;
+        btnShuffle.classList.toggle('text-[#E67E22]', state.isShuffle);
+        btnShuffle.classList.toggle('text-neutral-400', !state.isShuffle);
+        showToast(state.isShuffle ? '셔플 켜짐' : '셔플 꺼짐');
+      });
+    }
+
+    if (btnRepeat) {
+      btnRepeat.addEventListener('click', () => {
+        state.isRepeatOne = !state.isRepeatOne;
+        btnRepeat.classList.toggle('text-neutral-800', state.isRepeatOne);
+        btnRepeat.classList.toggle('text-neutral-300', !state.isRepeatOne);
+        showToast(state.isRepeatOne ? '한 곡 반복 켜짐' : '한 곡 반복 꺼짐');
+      });
+    }
+
+    if (btnAob) {
+      btnAob.addEventListener('click', () => {
+        if (!getCurrentTrack()) return;
+        if (state.loopA === null) {
+          state.loopA = state.currentTime;
+          showToast(`A 지점 설정: ${formatTime(state.loopA, true)}`);
+        } else if (state.loopB === null) {
+          if (state.currentTime <= state.loopA + 0.3) {
+            state.loopA = null;
+            showToast('A-B 반복 해제됨');
+          } else {
+            state.loopB = state.currentTime;
+            seekTo(state.loopA);
+            showToast(`A-B 반복: ${formatTime(state.loopA, true)} ~ ${formatTime(state.loopB, true)}`);
+          }
+        } else {
+          state.loopA = null;
+          state.loopB = null;
+          showToast('A-B 반복 해제됨');
+        }
+        updateABUI();
+      });
+    }
+
+    if (btnAMinus) btnAMinus.addEventListener('click', () => { if (state.loopA !== null) { state.loopA = Math.max(0, state.loopA - 0.5); updateABUI(); } });
+    if (btnAPlus) btnAPlus.addEventListener('click', () => { if (state.loopA !== null) { state.loopA = Math.min(state.duration, state.loopA + 0.5); updateABUI(); } });
+    if (btnBMinus) btnBMinus.addEventListener('click', () => { if (state.loopB !== null) { state.loopB = Math.max((state.loopA || 0) + 0.3, state.loopB - 0.5); updateABUI(); } });
+    if (btnBPlus) btnBPlus.addEventListener('click', () => { if (state.loopB !== null) { state.loopB = Math.min(state.duration, state.loopB + 0.5); updateABUI(); } });
+
+    if (btnJumpUp) {
+      btnJumpUp.addEventListener('click', () => {
+        const segs = getCurrentTrack()?.segments || [];
+        if (!segs.length) return;
+        const targetIdx = Math.max(0, state.activeScriptIndex - 1);
+        seekTo(segs[targetIdx].startMs / 1000);
+      });
+    }
+
+    if (btnJumpDown) {
+      btnJumpDown.addEventListener('click', () => {
+        const segs = getCurrentTrack()?.segments || [];
+        if (!segs.length) return;
+        const targetIdx = Math.min(segs.length - 1, state.activeScriptIndex + 1);
+        seekTo(segs[targetIdx].startMs / 1000);
+      });
+    }
+
+    if (btnLiveOpenScript) btnLiveOpenScript.addEventListener('click', () => tabScript.click());
+    if (liveSentenceText) liveSentenceText.addEventListener('click', () => tabScript.click());
+    if (livePrevText) livePrevText.addEventListener('click', () => btnJumpUp && btnJumpUp.click());
+    if (liveNextText) liveNextText.addEventListener('click', () => btnJumpDown && btnJumpDown.click());
+    if (btnLiveLoop) {
+      btnLiveLoop.addEventListener('click', () => {
+        const segs = getCurrentTrack()?.segments || [];
+        const cur = segs[state.activeScriptIndex];
+        if (!cur) return;
+        const a = cur.startMs / 1000;
+        const b = cur.endMs / 1000;
+        if (state.loopA !== null && state.loopB !== null && Math.abs(state.loopA - a) < 0.2 && Math.abs(state.loopB - b) < 0.2) {
+          state.loopA = null;
+          state.loopB = null;
+          showToast('문장 반복 해제됨');
+        } else {
+          state.loopA = a;
+          state.loopB = b;
+          seekTo(a);
+          if (!state.isPlaying) togglePlay();
+          showToast(`#${state.activeScriptIndex + 1} 문장 반복 재생`);
+        }
+        updateABUI();
+      });
+    }
+
+    // Controls Collapse / Expand
+    if (btnToggleControls && controlGridSection) {
+      btnToggleControls.addEventListener('click', () => {
+        const isHidden = controlGridSection.classList.toggle('hidden');
+        if (toggleControlsLabel) toggleControlsLabel.textContent = isHidden ? '펼치기' : '접기';
+        if (toggleControlsIcon) toggleControlsIcon.classList.toggle('rotate-180', isHidden);
+      });
+    }
+
+    // Jump to Current Sentence floating button
+    if (btnJumpCurrentSentence) {
+      btnJumpCurrentSentence.addEventListener('click', () => {
+        state.autoScrollPaused = false;
+        btnJumpCurrentSentence.classList.add('hidden');
+        scrollActiveScriptIntoCenter(true);
+      });
+    }
+    if (tabMainEl) {
+      tabMainEl.addEventListener('touchmove', () => {
+        if (state.activeTab === 'script') {
+          state.autoScrollPaused = true;
+          btnJumpCurrentSentence.classList.remove('hidden');
+        }
+      }, { passive: true });
+    }
+
+    // =========================================================================
+    // LOCAL AUDIO FILE ADD (+) WITH FIXED ID RESTORATION
+    // =========================================================================
+    if (btnAddAudio && audioFileInput) {
+      btnAddAudio.addEventListener('click', () => audioFileInput.click());
+      audioFileInput.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        let savedSubsMap = {};
+        try {
+          const raw = localStorage.getItem(STORAGE_SUBS_KEY);
+          if (raw) savedSubsMap = JSON.parse(raw) || {};
+        } catch (err) {}
+
+        let lastAddedIdx = state.currentTrackIndex;
+        let restoredCount = 0;
+        files.forEach((file) => {
+          const safeName = String(file.name || 'audio').replace(/[^a-zA-Z0-9가-힣._-]/g, '_');
+          const fixedId = `local-${safeName}-${file.size}`;
+          const existingIdx = tracks.findIndex(t => t.id === fixedId);
+          const url = URL.createObjectURL(file);
+          const savedSegs = Array.isArray(savedSubsMap[fixedId]) ? savedSubsMap[fixedId] : [];
+          if (savedSegs.length) restoredCount++;
+
+          const trackObj = {
+            id: fixedId,
+            title: file.name.replace(/\.[^/.]+$/, ''),
+            subtitle: savedSegs.length ? 'Local Audio File • 스크립트 복원됨' : 'Local Audio File',
+            duration: 0,
+            isDemo: false,
+            url,
+            file,
+            segments: savedSegs
+          };
+
+          if (existingIdx !== -1) {
+            if (tracks[existingIdx].url) {
+              try { URL.revokeObjectURL(tracks[existingIdx].url); } catch (err) {}
+            }
+            tracks[existingIdx] = trackObj;
+            lastAddedIdx = existingIdx;
+          } else {
+            tracks.push(trackObj);
+            lastAddedIdx = tracks.length - 1;
+          }
+        });
+
+        audioFileInput.value = '';
+        loadTrack(lastAddedIdx, false);
+        showToast(restoredCount > 0 ? `${files.length}개 추가 (스크립트 ${restoredCount}개 자동 복원)` : `${files.length}개 오디오 파일 추가됨`);
+      });
+    }
+
+    // =========================================================================
+    // SCRIPT TOOLS, OFFSET, STAMP, FONT SIZE, IMPORT & PASTE
+    // =========================================================================
+    if (btnOffsetMinus) btnOffsetMinus.addEventListener('click', () => setSyncOffset(state.syncOffsetMs - 100));
+    if (btnOffsetPlus) btnOffsetPlus.addEventListener('click', () => setSyncOffset(state.syncOffsetMs + 100));
+    if (offsetSlider) offsetSlider.addEventListener('input', (e) => setSyncOffset(parseInt(e.target.value, 10) || 0));
+
+    if (btnStampMode) {
+      btnStampMode.addEventListener('click', () => {
+        state.stampMode = !state.stampMode;
+        state.pendingStampStartMs = null;
+        btnStampMode.classList.toggle('bg-[#E67E22]', state.stampMode);
+        btnStampMode.classList.toggle('text-white', state.stampMode);
+        btnStampMode.classList.toggle('border-[#E67E22]', state.stampMode);
+        showToast(state.stampMode ? 'Stamp 모드 ON (문장을 탭해 시작/끝 기록)' : 'Stamp 모드 OFF');
+      });
+    }
+
+    if (btnScriptTools && scriptToolsDrawer) {
+      btnScriptTools.addEventListener('click', () => scriptToolsDrawer.classList.toggle('hidden'));
+    }
+
+    if (btnFontMinus) btnFontMinus.addEventListener('click', () => { state.scriptFontSize = Math.max(11, state.scriptFontSize - 1); applyScriptFontSize(); });
+    if (btnFontPlus) btnFontPlus.addEventListener('click', () => { state.scriptFontSize = Math.min(20, state.scriptFontSize + 1); applyScriptFontSize(); });
+
+    if (btnImportSub && subFileInput) {
+      btnImportSub.addEventListener('click', () => {
+        if (!getCurrentTrack()) return showToast('먼저 오디오 파일을 추가해 주세요.');
+        state.subtitleTargetTrackIndex = state.currentTrackIndex;
+        subFileInput.click();
+      });
+      subFileInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const track = tracks[state.subtitleTargetTrackIndex ?? state.currentTrackIndex];
+          if (!track) return;
+          const segs = parseSubtitleContent(String(reader.result || ''), track.duration || state.duration || 420);
+          if (!segs.length) return showToast('유효한 자막 문장을 찾지 못했습니다.');
+          track.segments = segs;
+          saveTrackSegments(track);
+          renderScript();
+          updateLiveSentenceBar();
+          showToast(`${segs.length}개 문장을 불러왔습니다.`);
+        };
+        reader.readAsText(file, 'utf-8');
+        subFileInput.value = '';
+      });
+    }
+
+    if (btnPasteSub) {
+      btnPasteSub.addEventListener('click', () => {
+        if (!getCurrentTrack()) return showToast('먼저 오디오 파일을 추가해 주세요.');
+        pasteTextarea.value = '';
+        pasteModal.classList.remove('hidden');
+      });
+    }
+    if (btnClosePaste) btnClosePaste.addEventListener('click', () => pasteModal.classList.add('hidden'));
+    if (btnCancelPaste) btnCancelPaste.addEventListener('click', () => pasteModal.classList.add('hidden'));
+    if (btnApplyPaste) {
+      btnApplyPaste.addEventListener('click', () => {
+        const track = getCurrentTrack();
+        if (!track) return showToast('먼저 오디오 파일을 추가해 주세요.');
+        const segs = parseSubtitleContent(pasteTextarea.value, track.duration || state.duration || 420);
+        if (!segs.length) return showToast('적용할 텍스트를 입력해 주세요.');
+        track.segments = segs;
+        saveTrackSegments(track);
+        pasteModal.classList.add('hidden');
+        renderScript();
+        updateLiveSentenceBar();
+        showToast(`${segs.length}개 문장이 적용되었습니다.`);
+      });
+    }
+
+    // =========================================================================
+    // GEMINI AI AUDIO EXTRACTION MODAL
+    // =========================================================================
+    if (btnAiExtract) {
+      btnAiExtract.addEventListener('click', () => {
+        const track = getCurrentTrack();
+        if (!track) return showToast('먼저 오디오 파일을 추가해 주세요.');
+        if (track.isDemo || !track.file) return showToast('로컬 오디오 파일을 추가한 뒤 AI 추출을 이용해 주세요.');
+        let savedKey = '';
+        try { savedKey = (localStorage.getItem(STORAGE_GEMINI_KEY) || '').trim(); } catch (e) {}
+        if (aiKeyGroup) aiKeyGroup.classList.toggle('hidden', Boolean(savedKey));
+        if (aiApiKeyInput) aiApiKeyInput.value = savedKey;
+        if (aiStatusEl) aiStatusEl.classList.add('hidden');
+        aiModal.classList.remove('hidden');
+      });
+    }
+
+    if (btnCloseAi) btnCloseAi.addEventListener('click', () => aiModal.classList.add('hidden'));
+    if (btnCancelAi) btnCancelAi.addEventListener('click', () => aiModal.classList.add('hidden'));
+    if (btnRunAi) {
+      btnRunAi.addEventListener('click', async () => {
+        const track = getCurrentTrack();
+        if (!track || !track.file) return showToast('로컬 오디오 파일이 필요합니다.');
+        let apiKey = (aiApiKeyInput.value || '').trim();
+        if (!apiKey) {
+          try { apiKey = (localStorage.getItem(STORAGE_GEMINI_KEY) || '').trim(); } catch (e) {}
+        }
+        if (!apiKey) {
+          if (aiKeyGroup) aiKeyGroup.classList.remove('hidden');
+          return showToast('Gemini API 키를 입력해 주세요.');
+        }
+        try { localStorage.setItem(STORAGE_GEMINI_KEY, apiKey); } catch (e) {}
+        updateApiKeyStatusUI();
+
+        btnRunAi.disabled = true;
+        aiStatusEl.classList.remove('hidden');
+        aiStatusEl.textContent = '오디오 파일을 읽고 Gemini에 요청 중입니다...';
+
+        try {
+          const base64Data = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
+            reader.onerror = () => reject(new Error('파일을 읽지 못했습니다.'));
+            reader.readAsDataURL(track.file);
+          });
+          const mimeType = normalizeAudioMimeType(track.file);
+          const prompt = `Transcribe this audio into SRT format with accurate timestamps. Output ONLY valid SRT blocks (number, timestamp --> timestamp, text). No markdown code fences.`;
+          const srtOut = await callGeminiWithAutoModel(apiKey, [
+            { inline_data: { mime_type: mimeType, data: base64Data } },
+            { text: prompt }
+          ], 90000);
+          const segs = parseSubtitleContent(srtOut, track.duration || state.duration || 420);
+          if (!segs.length) throw new Error('추출된 스크립트 문장이 없습니다.');
+          track.segments = segs;
+          saveTrackSegments(track);
+          aiModal.classList.add('hidden');
+          renderScript();
+          updateLiveSentenceBar();
+          showToast(`AI 추출 완료! (${segs.length}개 문장)`);
+        } catch (err) {
+          aiStatusEl.textContent = `오류: ${err.message || '추출 실패'}`;
+          if (aiKeyGroup) aiKeyGroup.classList.remove('hidden');
+        } finally {
+          btnRunAi.disabled = false;
+        }
+      });
+    }
+
+    // Export Buttons
+    btnExportSrt.addEventListener('click', () => {
+      const track = getCurrentTrack();
+      if (!track) return;
+      const segs = track.segments || [];
+      if (!segs.length) return showToast('내보낼 자막이 없습니다.');
+      const srt = segs.map((s, i) => `${i + 1}\n${formatSrtTime(s.startMs)} --> ${formatSrtTime(s.endMs)}\n${s.text}`).join('\n\n');
+      downloadFile(`${track.id}.srt`, srt, 'text/plain;charset=utf-8');
+      showToast('SRT 내보내기 완료');
+    });
+
+    btnExportJson.addEventListener('click', () => {
+      const track = getCurrentTrack();
+      const segs = track.segments || [];
+      if (!segs.length) return showToast('내보낼 자막이 없습니다.');
+      downloadFile(`${track.id}.json`, JSON.stringify(segs, null, 2), 'application/json');
+      showToast('JSON 내보내기 완료');
+    });
+
+    // Tabs
+    tabPlaylist.addEventListener('click', () => {
+      state.activeTab = 'playlist';
+      viewPlaylist.classList.remove('hidden');
+      viewScript.classList.add('hidden');
+      btnJumpCurrentSentence.classList.add('hidden');
+      tabPlaylist.classList.add('border-[#E67E22]', 'text-white');
+      tabPlaylist.classList.remove('border-transparent', 'text-neutral-300');
+      tabScript.classList.remove('border-[#E67E22]', 'text-white');
+      tabScript.classList.add('border-transparent', 'text-neutral-300');
+      btnAddAudio.classList.remove('hidden');
+    });
+
+    tabScript.addEventListener('click', () => {
+      state.activeTab = 'script';
+      viewScript.classList.remove('hidden');
+      viewPlaylist.classList.add('hidden');
+      tabScript.classList.add('border-[#E67E22]', 'text-white');
+      tabScript.classList.remove('border-transparent', 'text-neutral-300');
+      tabPlaylist.classList.remove('border-[#E67E22]', 'text-white');
+      tabPlaylist.classList.add('border-transparent', 'text-neutral-300');
+      btnAddAudio.classList.add('hidden');
+      renderScript();
+      requestAnimationFrame(() => scrollActiveScriptIntoCenter(false));
+    });
+
+    // Top Header Controls: Dark Mode, Mute, Hamburger Menu
+    if (btnDarkToggle) {
+      btnDarkToggle.addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        applyDarkMode();
+        showToast(state.darkMode ? '다크 모드 ON' : '라이트 모드 ON');
+      });
+    }
+
+    if (btnMute) {
+      btnMute.addEventListener('click', () => {
+        state.isMuted = !state.isMuted;
+        audioEl.muted = state.isMuted;
+        if (iconVolOn) iconVolOn.classList.toggle('hidden', state.isMuted);
+        if (iconVolOff) iconVolOff.classList.toggle('hidden', !state.isMuted);
+        showToast(state.isMuted ? '음소거됨' : '음소거 해제');
+      });
+    }
+
+    if (btnMenu && topMenuDropdown) {
+      btnMenu.addEventListener('click', (e) => {
+        e.stopPropagation();
+        topMenuDropdown.classList.toggle('hidden');
+      });
+      document.addEventListener('click', (e) => {
+        if (!topMenuDropdown.contains(e.target) && !btnMenu.contains(e.target)) {
+          topMenuDropdown.classList.add('hidden');
+        }
+      });
+    }
+
+    // Hamburger Menu Items
+    if (menuApiKey) {
+      menuApiKey.addEventListener('click', () => {
+        topMenuDropdown.classList.add('hidden');
+        openApiKeyModal();
+      });
+    }
+    if (menuOpenScript) {
+      menuOpenScript.addEventListener('click', () => {
+        topMenuDropdown.classList.add('hidden');
+        tabScript.click();
+      });
+    }
+    if (menuResetOffset) {
+      menuResetOffset.addEventListener('click', () => {
+        topMenuDropdown.classList.add('hidden');
+        setSyncOffset(0);
+        showToast('싱크 오프셋이 0ms로 초기화되었습니다.');
+      });
+    }
+    if (menuResetSubs) {
+      menuResetSubs.addEventListener('click', () => {
+        topMenuDropdown.classList.add('hidden');
+        try { localStorage.removeItem(STORAGE_SUBS_KEY); } catch (e) {}
+        const track = getCurrentTrack();
+        if (track && track.isDemo) {
+          track.segments = defaultMulaneySegments.map(s => ({ ...s }));
+        }
+        renderScript();
+        updateLiveSentenceBar();
+        showToast('저장된 자막 데이터가 초기화되었습니다.');
+      });
+    }
+    if (menuHelp) {
+      menuHelp.addEventListener('click', () => {
+        topMenuDropdown.classList.add('hidden');
+        showToast('좌하단 + 버튼으로 오디오를 추가하고 SCRIPT 탭에서 학습하세요.');
+      });
+    }
+
+    // API Key Settings Modal Events
+    if (btnCloseApiKey) btnCloseApiKey.addEventListener('click', closeApiKeyModal);
+    if (btnCancelApiKey) btnCancelApiKey.addEventListener('click', closeApiKeyModal);
+    if (btnSaveApiKey) {
+      btnSaveApiKey.addEventListener('click', () => {
+        const key = (settingsApiKeyInput.value || '').trim();
+        if (!key) return showToast('API 키를 입력해 주세요.');
+        try { localStorage.setItem(STORAGE_GEMINI_KEY, key); } catch (e) {}
+        updateApiKeyStatusUI();
+        closeApiKeyModal();
+        showToast('Gemini API 키가 저장되었습니다.');
+      });
+    }
+    if (btnClearApiKey) {
+      btnClearApiKey.addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_GEMINI_KEY); } catch (e) {}
+        settingsApiKeyInput.value = '';
+        updateApiKeyStatusUI();
+        showToast('Gemini API 키가 삭제되었습니다.');
+      });
+    }
+
+    // Initialize
+    loadPersistedState();
+    applyDarkMode();
+    applyScriptFontSize();
+    updateApiKeyStatusUI();
+    updateOffsetUI();
+    loadTrack(0, false);
+  </script>
+</body>
+</html>
