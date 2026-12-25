@@ -1390,7 +1390,13 @@
     // SUBTITLE PARSING & GEMINI AI HELPERS
     // =========================================================================
     function parseTimecodeToMs(tc) {
-      const m = String(tc || '').trim().replace(',', '.').match(/(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)/);
+      const s = String(tc || '').trim().replace(',', '.');
+      // 00:18:238 (콜론 뒤 3자리 밀리초) 형식 우선 처리
+      const colonMs = s.match(/^(\d{1,2}):(\d{2}):(\d{3})$/);
+      if (colonMs) {
+        return (parseInt(colonMs[1], 10) * 60 + parseInt(colonMs[2], 10)) * 1000 + parseInt(colonMs[3], 10);
+      }
+      const m = s.match(/(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)/);
       if (!m) return 0;
       const h = parseInt(m[1] || '0', 10);
       const min = parseInt(m[2] || '0', 10);
@@ -1398,25 +1404,95 @@
       return Math.round((h * 3600 + min * 60 + sec) * 1000);
     }
 
+    function splitLongSegments(segs) {
+      const result = [];
+      for (const seg of segs) {
+        const text = String(seg.text || '').trim();
+        if (!text) continue;
+        // 150자 이상이면 문장 부호(. ? !) 기준으로 자동 분할하여 시간 비례 배분
+        if (text.length <= 150) {
+          result.push({ ...seg, id: result.length + 1 });
+          continue;
+        }
+        const sentences = text.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g)?.map(s => s.trim()).filter(Boolean) || [text];
+        if (sentences.length <= 1) {
+          result.push({ ...seg, id: result.length + 1 });
+          continue;
+        }
+        const totalChars = sentences.reduce((sum, s) => sum + Math.max(5, s.length), 0);
+        const durMs = Math.max(1000, (seg.endMs || 0) - (seg.startMs || 0));
+        let cursorMs = seg.startMs || 0;
+        sentences.forEach((sent, idx) => {
+          const share = Math.max(5, sent.length) / totalChars;
+          const partMs = idx === sentences.length - 1
+            ? Math.max(500, (seg.endMs || cursorMs + 500) - cursorMs)
+            : Math.max(500, Math.round(durMs * share));
+          const startMs = cursorMs;
+          const endMs = Math.min(seg.endMs || cursorMs + partMs, cursorMs + partMs);
+          cursorMs = endMs;
+          result.push({ id: result.length + 1, startMs, endMs, text: sent });
+        });
+      }
+      return result;
+    }
+
     function parseSubtitleContent(text, durationSec) {
-      const trimmed = String(text || '').trim();
+      let trimmed = String(text || '').trim();
       if (!trimmed) return [];
+      // 마크다운 코드펜스 제거 및 유니코드 화살표(→)를 표준(-->)으로 통일
+      trimmed = trimmed
+        .replace(/```[a-zA-Z]*\s*/g, '')
+        .replace(/```/g, '')
+        .replace(/[→➔➝]/g, '-->')
+        .trim();
       if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
         try {
           const parsed = JSON.parse(trimmed);
           const arr = Array.isArray(parsed) ? parsed : (parsed.segments || []);
           if (arr.length && arr[0].text !== undefined) {
-            return arr.map((s, i) => ({
+            const segs = arr.map((s, i) => ({
               id: s.id || i + 1,
               startMs: Number(s.startMs ?? s.start * 1000) || 0,
               endMs: Number(s.endMs ?? s.end * 1000) || 0,
               text: String(s.text || '').trim()
             })).filter(s => s.text);
+            return splitLongSegments(segs);
           }
         } catch (e) {}
       }
       if (/-->/.test(trimmed)) {
-        const blocks = trimmed.split(/\r?\n\s*\r?\n/);
+        // 1) 대괄호 타임코드 형식([2:36 --> 2:40] 및 [00:18:238 --> 00:23:428]) 우선 처리
+        const bracketRegex = /\[+((?:\d{1,2}:)?\d{1,2}:\d{2}(?:[,.:]\d{1,3})?)\s*-->\s*((?:\d{1,2}:)?\d{1,2}:\d{2}(?:[,.:]\d{1,3})?)\]+/g;
+        const bracketMatches = [...trimmed.matchAll(bracketRegex)];
+        if (bracketMatches.length > 0) {
+          const segs = [];
+          for (let i = 0; i < bracketMatches.length; i++) {
+            const m = bracketMatches[i];
+            const startIdx = m.index + m[0].length;
+            const endIdx = i + 1 < bracketMatches.length ? bracketMatches[i + 1].index : trimmed.length;
+            const body = trimmed
+              .slice(startIdx, endIdx)
+              .replace(/^\s*\]+\s*/, '')
+              .replace(/\s*\[+\s*$/, '')
+              .replace(/\s+/g, ' ')
+              .trim();
+            if (!body) continue;
+            segs.push({
+              id: segs.length + 1,
+              startMs: parseTimecodeToMs(m[1]),
+              endMs: parseTimecodeToMs(m[2]),
+              text: body
+            });
+          }
+          if (segs.length) return splitLongSegments(segs);
+        }
+
+        // 2) 일반 SRT / 빈 줄 없이 붙어 있는 SRT 블록 분리
+        const normalized = trimmed.replace(
+          /(?:^|\s+)(?:\d+\s+)?((?:\d{1,2}:)?\d{1,2}:\d{2}(?:[,.:]\d{1,3})?\s*-->\s*(?:\d{1,2}:)?\d{1,2}:\d{2}(?:[,.:]\d{1,3})?)\s*/g,
+          '\n\n$1\n'
+        ).trim();
+        const blocks = normalized.split(/\r?\n\s*\r?\n/);
         const segs = [];
         for (const block of blocks) {
           const lines = block.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -1432,16 +1508,41 @@
             text: body
           });
         }
-        if (segs.length) return segs;
+        if (segs.length) return splitLongSegments(segs);
       }
       const lines = trimmed.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      return buildProportionalSegments(lines, durationSec || 420);
+      return splitLongSegments(buildProportionalSegments(lines, durationSec || 420));
+    }
+
+    async function discoverGeminiModels(apiKey) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const list = (data.models || [])
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map(m => String(m.name || '').replace(/^models\//, ''))
+          .filter(name => name.includes('gemini') && !name.includes('embedding') && !name.includes('tts'));
+        list.sort((a, b) => {
+          const aFlash = a.includes('flash') ? 0 : 1;
+          const bFlash = b.includes('flash') ? 0 : 1;
+          if (aFlash !== bFlash) return aFlash - bFlash;
+          return b.localeCompare(a);
+        });
+        return list;
+      } catch (e) {
+        return [];
+      }
     }
 
     async function callGeminiWithAutoModel(apiKey, parts, timeoutMs = 90000) {
-      const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+      const staticCandidates = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+      const tried = new Set();
       let lastErr = null;
-      for (const model of models) {
+
+      async function tryModel(model) {
+        if (tried.has(model)) return null;
+        tried.add(model);
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
         try {
@@ -1455,16 +1556,29 @@
           if (!res.ok) {
             const errText = await res.text().catch(() => '');
             lastErr = new Error(`${model} HTTP ${res.status}: ${errText.slice(0, 120)}`);
-            continue;
+            return null;
           }
           const data = await res.json();
           const out = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-          if (out.trim()) return out.trim();
+          return out.trim() || null;
         } catch (err) {
           clearTimeout(timer);
           lastErr = err;
+          return null;
         }
       }
+
+      for (const m of staticCandidates) {
+        const result = await tryModel(m);
+        if (result) return result;
+      }
+
+      const discovered = await discoverGeminiModels(apiKey);
+      for (const m of discovered) {
+        const result = await tryModel(m);
+        if (result) return result;
+      }
+
       throw lastErr || new Error('Gemini API 호출에 실패했습니다.');
     }
 
@@ -1872,7 +1986,7 @@
             reader.readAsDataURL(track.file);
           });
           const mimeType = normalizeAudioMimeType(track.file);
-          const prompt = `Transcribe this audio into SRT format with accurate timestamps. Output ONLY valid SRT blocks (number, timestamp --> timestamp, text). No markdown code fences.`;
+          const prompt = `Transcribe this audio into strict SRT subtitle format for language learning.\nRules:\n1. Split EVERY single sentence or short natural phrase (3 to 8 seconds each, max ~15 words) into its OWN separate SRT block.\n2. NEVER combine multiple sentences or minutes into one block.\n3. Use accurate timestamps (HH:MM:SS,mmm --> HH:MM:SS,mmm).\n4. Output ONLY raw SRT blocks with NO markdown code fences or extra commentary.`;
           const srtOut = await callGeminiWithAutoModel(apiKey, [
             { inline_data: { mime_type: mimeType, data: base64Data } },
             { text: prompt }
