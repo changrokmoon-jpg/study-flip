@@ -145,26 +145,25 @@
 
     <!-- 3.5 ENLARGED (1.5x) LIVE SENTENCE BAR -->
     <section id="live-sentence-bar" class="surface-card px-2 pb-1.5 bg-white shrink-0">
-      <div class="surface-muted bg-[#FFF8F1] border border-[#F0C89E] rounded-xl px-3 py-3.5 min-h-[120px] flex items-center gap-3">
-        <!-- Left vertical 2-button stack: AOB + Play/Pause -->
-        <div class="flex flex-col gap-1.5 shrink-0 w-[68px]">
-          <button id="btn-live-aob" title="현재 문장 구간 반복(AOB) 토글" class="w-full h-[46px] flex flex-col items-center justify-center bg-[#E67E22] text-white rounded-lg px-2 active:scale-95 transition">
-            <span id="live-line-num" class="text-[12px] font-bold leading-none tabular-nums">#1</span>
-            <span id="live-line-range" class="text-[9px] opacity-90 leading-tight mt-0.5 tabular-nums">0:00-0:05</span>
+      <div class="surface-muted bg-[#FFF8F1] border border-[#F0C89E] rounded-xl px-3 py-3 min-h-[144px] flex items-center gap-3">
+        <!-- Left vertical 3-button stack: AOB + Play/Pause + AI Note -->
+        <div class="flex flex-col gap-1.5 shrink-0 w-[64px]">
+          <button id="btn-live-aob" title="현재 문장 구간 반복(AOB) 토글" class="w-full h-[42px] flex flex-col items-center justify-center bg-[#E67E22] text-white rounded-lg px-1.5 active:scale-95 transition">
+            <span id="live-line-num" class="text-[11px] font-bold leading-none tabular-nums">#1</span>
+            <span id="live-line-range" class="text-[8.5px] opacity-90 leading-tight mt-0.5 tabular-nums">0:00-0:05</span>
           </button>
-          <button id="btn-live-play" title="재생 / 일시정지" class="w-full h-[46px] flex items-center justify-center bg-[#3d3d3d] hover:bg-[#333333] text-white rounded-lg active:scale-95 transition">
+          <button id="btn-live-play" title="재생 / 일시정지" class="w-full h-[42px] flex items-center justify-center bg-[#3d3d3d] hover:bg-[#333333] text-white rounded-lg active:scale-95 transition">
             <svg id="live-icon-play" class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
             <svg id="live-icon-pause" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
           </button>
+          <button id="btn-live-note" title="현재 문장 AI 해설" class="w-full h-[34px] flex items-center justify-center text-[14px] font-bold rounded-lg border border-amber-300 text-amber-800 bg-amber-50 hover:bg-amber-100 active:scale-95 transition">💡</button>
         </div>
-        <!-- Middle: prev / current / next -->
-        <div class="flex-1 min-w-0 flex flex-col justify-center gap-0.5">
-          <div id="live-prev-text" class="text-[11px] leading-snug text-neutral-400 truncate cursor-pointer"></div>
+        <!-- Middle/Right: prev / current / next (expanded width) -->
+        <div class="flex-1 min-w-0 flex flex-col justify-center gap-1">
+          <div id="live-prev-text" class="text-[11.5px] leading-snug text-neutral-400 line-clamp-2 cursor-pointer"></div>
           <div id="live-sentence-text" class="text-ink text-[15px] leading-snug text-neutral-900 font-bold line-clamp-3 cursor-pointer">Welcome back to our listening practice session.</div>
-          <div id="live-next-text" class="text-[11px] leading-snug text-neutral-400 truncate cursor-pointer"></div>
+          <div id="live-next-text" class="text-[11.5px] leading-snug text-neutral-400 line-clamp-2 cursor-pointer"></div>
         </div>
-        <!-- Right: AI explanation button -->
-        <button id="btn-live-note" title="현재 문장 AI 해설" class="shrink-0 text-[15px] font-bold px-3 py-2.5 rounded-lg border border-amber-300 text-amber-800 bg-amber-50 hover:bg-amber-100 active:scale-95 transition">💡</button>
       </div>
       <!-- Collapsible Live AI Explanation Card -->
       <div id="live-note-card" class="live-note-card hidden mt-1.5 p-2.5 rounded-lg bg-amber-50/95 border border-amber-200 text-[12px] text-neutral-800 relative">
@@ -177,6 +176,7 @@
         </div>
         <div id="live-note-body" class="whitespace-pre-line leading-relaxed max-h-36 overflow-y-auto custom-scroll"></div>
       </div>
+    </section>
     <!-- 4. CLEAN SINGLE-ROW 8-COLUMN CONTROL GRID -->
     <section id="control-grid-section" class="relative bg-white border-t border-b border-neutral-300 shrink-0 select-none">
       <div id="lock-overlay" class="hidden absolute inset-0 bg-white/60 backdrop-blur-[1px] z-20 flex items-center justify-center">
