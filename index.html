@@ -36,7 +36,10 @@
             <path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/>
           </svg>
         </div>
-        <span class="font-semibold text-[16px] tracking-tight truncate">StudyFlip</span>
+        <div class="flex items-baseline gap-1.5 min-w-0">
+          <span class="font-semibold text-[16px] tracking-tight truncate">StudyFlip</span>
+          <span class="text-[10px] text-neutral-300 font-normal tabular-nums shrink-0">2026-12-30 16:17</span>
+        </div>
       </div>
       <div class="flex items-center gap-1">
         <button id="btn-dark-toggle" title="Dark Mode ON/OFF" class="p-2 rounded hover:bg-white/10 active:bg-white/20 transition">
@@ -108,8 +111,8 @@
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
         </div>
         <div class="min-w-0 flex-1">
-          <div id="track-title" class="text-ink text-[14px] font-semibold text-neutral-900 truncate leading-tight">Interview Study Session (Demo Audio)</div>
-          <div id="track-subtitle" class="text-sub text-[11px] text-neutral-500 truncate mt-0.5">English Study • Demo Script Sync</div>
+          <div id="track-title" class="text-ink text-[14px] font-semibold text-neutral-900 truncate leading-tight">오디오 파일 없음</div>
+          <div id="track-subtitle" class="text-sub text-[11px] text-neutral-500 truncate mt-0.5">+ 버튼으로 로컬 오디오를 추가하세요</div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
           <button id="btn-prev-track" title="Previous Track" class="ctrl-btn w-8 h-8 rounded-full border border-neutral-300 flex items-center justify-center text-neutral-700 hover:bg-neutral-50">
@@ -142,16 +145,25 @@
 
     <!-- 3.5 ENLARGED (1.5x) LIVE SENTENCE BAR -->
     <section id="live-sentence-bar" class="surface-card px-2 pb-1.5 bg-white shrink-0">
-      <div class="surface-muted bg-[#FFF8F1] border border-[#F0C89E] rounded-xl px-3 py-2.5 min-h-[96px] flex items-center gap-2.5">
-        <button id="btn-live-open-script" title="Open SCRIPT tab" class="shrink-0 flex flex-col items-center justify-center bg-[#E67E22] text-white rounded-lg px-2 py-2 min-w-[54px] active:scale-95 transition">
-          <span id="live-line-num" class="text-[12px] font-bold leading-none tabular-nums">#1</span>
-          <span id="live-line-range" class="text-[9px] opacity-90 leading-tight mt-1 tabular-nums">0:00-0:05</span>
-        </button>
+      <div class="surface-muted bg-[#FFF8F1] border border-[#F0C89E] rounded-xl px-3 py-3.5 min-h-[120px] flex items-center gap-3">
+        <!-- Left vertical 2-button stack: AOB + Play/Pause -->
+        <div class="flex flex-col gap-1.5 shrink-0 w-[68px]">
+          <button id="btn-live-aob" title="현재 문장 구간 반복(AOB) 토글" class="w-full h-[46px] flex flex-col items-center justify-center bg-[#E67E22] text-white rounded-lg px-2 active:scale-95 transition">
+            <span id="live-line-num" class="text-[12px] font-bold leading-none tabular-nums">#1</span>
+            <span id="live-line-range" class="text-[9px] opacity-90 leading-tight mt-0.5 tabular-nums">0:00-0:05</span>
+          </button>
+          <button id="btn-live-play" title="재생 / 일시정지" class="w-full h-[46px] flex items-center justify-center bg-[#3d3d3d] hover:bg-[#333333] text-white rounded-lg active:scale-95 transition">
+            <svg id="live-icon-play" class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <svg id="live-icon-pause" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          </button>
+        </div>
+        <!-- Middle: prev / current / next -->
         <div class="flex-1 min-w-0 flex flex-col justify-center gap-0.5">
           <div id="live-prev-text" class="text-[11px] leading-snug text-neutral-400 truncate cursor-pointer"></div>
           <div id="live-sentence-text" class="text-ink text-[15px] leading-snug text-neutral-900 font-bold line-clamp-3 cursor-pointer">Welcome back to our listening practice session.</div>
           <div id="live-next-text" class="text-[11px] leading-snug text-neutral-400 truncate cursor-pointer"></div>
         </div>
+        <!-- Right: AI explanation button -->
         <button id="btn-live-note" title="현재 문장 AI 해설" class="shrink-0 text-[15px] font-bold px-3 py-2.5 rounded-lg border border-amber-300 text-amber-800 bg-amber-50 hover:bg-amber-100 active:scale-95 transition">💡</button>
       </div>
       <!-- Collapsible Live AI Explanation Card -->
@@ -165,39 +177,31 @@
         </div>
         <div id="live-note-body" class="whitespace-pre-line leading-relaxed max-h-36 overflow-y-auto custom-scroll"></div>
       </div>
-      <!-- Compact DEMO Banner (auto-hidden when local audio is loaded) -->
-      <div id="sim-banner" class="mt-1 px-1 flex items-center justify-between text-[10px] text-neutral-500">
-        <span class="inline-flex items-center gap-1.5">
-          <span class="px-1.5 py-0.5 rounded bg-orange-100 text-[#D35400] font-bold text-[9px]">DEMO</span>
-          <span>타이머 시뮬레이션 트랙</span>
-        </span>
-        <button id="btn-quick-sim" class="font-semibold text-[#D35400] hover:underline">▶ 바로 시작</button>
-      </div>
-    </section>
-
-    <!-- 4. REARRANGED SLIM 2-ROW CONTROL GRID -->
+    <!-- 4. CLEAN SINGLE-ROW 8-COLUMN CONTROL GRID -->
     <section id="control-grid-section" class="relative bg-white border-t border-b border-neutral-300 shrink-0 select-none">
       <div id="lock-overlay" class="hidden absolute inset-0 bg-white/60 backdrop-blur-[1px] z-20 flex items-center justify-center">
         <div class="bg-neutral-900/85 text-white text-xs font-semibold px-3 py-1.5 rounded-full">잠금됨</div>
       </div>
-      <!-- Row 1: Play/Pause | AOB | Up | Down -->
-      <div class="grid grid-cols-4 divide-x divide-neutral-300 border-b border-neutral-300 h-14">
-        <button id="btn-play-pause" class="ctrl-btn bg-[#3d3d3d] hover:bg-[#333333] text-white flex items-center justify-center">
-          <svg id="icon-play" class="w-6 h-6 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          <svg id="icon-pause" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+      <!-- Single Row: ↑ | ↓ | -3 | +3 | A | B | Repeat 1 | ×1.00 -->
+      <div class="grid grid-cols-8 divide-x divide-neutral-300 h-11">
+        <button id="btn-jump-up" title="Previous Line" class="ctrl-btn flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-7 7h4v9h6v-9h4z"/></svg>
         </button>
-        <button id="btn-aob" class="ctrl-btn font-bold text-[18px] flex items-center justify-center">A<span class="text-[#E67E22] mx-0.5 text-[15px]">O</span>B</button>
-        <button id="btn-jump-up" title="Previous Line" class="ctrl-btn flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-7 7h4v9h6v-9h4z"/></svg></button>
-        <button id="btn-jump-down" title="Next Line" class="ctrl-btn flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20l7-7h-4V4H9v9H5z"/></svg></button>
-      </div>
-      <!-- Row 2: Speed | -3 | +3 | Repeat One -->
-      <div class="grid grid-cols-4 divide-x divide-neutral-300 h-12">
-        <button id="btn-speed" class="ctrl-btn font-semibold text-[18px] flex items-center justify-center tabular-nums">×1.00</button>
-        <button id="btn-m3" class="ctrl-btn font-medium text-[15px] flex items-center justify-center">-3</button>
-        <button id="btn-p3" class="ctrl-btn font-medium text-[15px] flex items-center justify-center">+3</button>
+        <button id="btn-jump-down" title="Next Line" class="ctrl-btn flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20l7-7h-4V4H9v9H5z"/></svg>
+        </button>
+        <button id="btn-m3" title="3초 뒤로" class="ctrl-btn font-semibold text-[12px] flex items-center justify-center tabular-nums">-3</button>
+        <button id="btn-p3" title="3초 앞으로" class="ctrl-btn font-semibold text-[12px] flex items-center justify-center tabular-nums">+3</button>
+        <button id="btn-mark-a" title="Mark Loop Start (A)" class="ctrl-btn font-bold text-[13px] flex items-center justify-center">A</button>
+        <button id="btn-mark-b" title="Mark Loop End (B)" class="ctrl-btn font-bold text-[13px] flex items-center justify-center">B</button>
         <button id="btn-repeat" title="Repeat One" class="ctrl-btn text-[#E67E22] flex items-center justify-center">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/><text x="12" y="14.5" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" font-weight="bold">1</text></svg>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+            <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+            <text x="12" y="14.5" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" font-weight="bold">1</text>
+          </svg>
         </button>
+        <button id="btn-speed" class="ctrl-btn font-semibold text-[11px] flex items-center justify-center tabular-nums">×1.00</button>
       </div>
     </section>
 
@@ -226,6 +230,18 @@
             <div class="flex items-center gap-1">
               <button id="btn-stamp-mode" class="px-2 py-0.5 rounded border border-neutral-300 bg-white text-neutral-700 font-semibold">Stamp</button>
               <button id="btn-script-tools" class="px-2 py-0.5 rounded border border-neutral-300 bg-white text-neutral-700 font-semibold">⋯ 도구</button>
+            </div>
+          </div>
+          <!-- Feature 5: Progress summary & review filter bar -->
+          <div class="mt-1.5 pt-1.5 border-t border-neutral-200/80 flex items-center justify-between gap-1.5 flex-wrap">
+            <div id="script-progress-summary" class="flex items-center gap-1.5 text-[10px] font-semibold text-neutral-600 tabular-nums">
+              <span id="progress-done-badge" class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">완료 0 / 0 (0%)</span>
+              <span id="progress-note-badge" class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">해설 0개</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button data-script-filter="all" class="script-filter-btn px-1.5 py-0.5 rounded border border-[#E67E22] bg-[#E67E22] text-white font-semibold text-[10px]">전체</button>
+              <button data-script-filter="incomplete" class="script-filter-btn px-1.5 py-0.5 rounded border border-neutral-300 bg-white text-neutral-700 font-semibold text-[10px]">미완료</button>
+              <button data-script-filter="noted" class="script-filter-btn px-1.5 py-0.5 rounded border border-neutral-300 bg-white text-neutral-700 font-semibold text-[10px]">해설 있음</button>
             </div>
           </div>
           <div id="script-tools-drawer" class="hidden mt-1.5 pt-1.5 border-t border-neutral-200 flex flex-col gap-1.5">
@@ -286,14 +302,34 @@
           <button id="btn-close-ai" class="text-neutral-400 text-lg leading-none">&times;</button>
         </div>
         <p class="text-[11px] text-sub leading-relaxed">5MB 초과 파일은 Gemini Files API로 업로드하며, 4분 단위 분할 추출로 앞부분 누락을 방지합니다.</p>
+        <!-- Feature 4: Extraction mode selector ('full' | 'missing' | 'range') -->
+        <div class="flex flex-col gap-1.5">
+          <span class="text-[11px] font-semibold">추출 범위 모드</span>
+          <div class="grid grid-cols-3 gap-1 text-[11px]">
+            <button type="button" data-ai-mode="full" class="ai-mode-btn px-2 py-1.5 rounded-lg border border-[#E67E22] bg-orange-50 text-[#D35400] font-semibold">전체 구간</button>
+            <button type="button" data-ai-mode="missing" class="ai-mode-btn px-2 py-1.5 rounded-lg border border-neutral-300 bg-white text-neutral-700 font-medium">누락만</button>
+            <button type="button" data-ai-mode="range" class="ai-mode-btn px-2 py-1.5 rounded-lg border border-neutral-300 bg-white text-neutral-700 font-medium">범위 지정</button>
+          </div>
+          <div id="ai-range-inputs" class="hidden grid grid-cols-2 gap-2 pt-1 text-[11px]">
+            <label class="flex flex-col gap-0.5">
+              <span class="text-sub">시작 (MM:SS)</span>
+              <input id="ai-range-start" type="text" value="00:00" placeholder="00:00" class="surface-muted border border-neutral-300 rounded px-2 py-1 tabular-nums" />
+            </label>
+            <label class="flex flex-col gap-0.5">
+              <span class="text-sub">종료 (MM:SS)</span>
+              <input id="ai-range-end" type="text" value="04:00" placeholder="04:00" class="surface-muted border border-neutral-300 rounded px-2 py-1 tabular-nums" />
+            </label>
+          </div>
+        </div>
         <div id="ai-key-group" class="flex flex-col gap-1">
           <label for="ai-api-key" class="text-[11px] font-semibold">Gemini API Key (브라우저 로컬 저장)</label>
           <input id="ai-api-key" type="password" placeholder="AIza..." class="surface-muted w-full border border-neutral-300 rounded-lg px-2.5 py-1.5 text-xs" />
         </div>
-        <div id="ai-status" class="hidden text-[11px] px-2.5 py-2 rounded-lg bg-orange-50 text-[#D35400] border border-orange-200"></div>
+        <div id="ai-status" class="hidden text-[11px] px-2.5 py-2 rounded-lg bg-orange-50 text-[#D35400] border border-orange-200 whitespace-pre-line"></div>
         <div class="flex justify-end gap-2 pt-1">
-          <button id="btn-cancel-ai" class="px-3 py-1.5 rounded-lg border border-neutral-300 text-xs">취소</button>
-          <button id="btn-run-ai" class="px-3 py-1.5 rounded-lg bg-[#E67E22] text-white text-xs font-semibold">추출 시작</button>
+          <button id="btn-stop-ai" type="button" class="hidden px-3 py-1.5 rounded-lg border border-red-300 text-red-600 text-xs font-semibold">중단</button>
+          <button id="btn-cancel-ai" type="button" class="px-3 py-1.5 rounded-lg border border-neutral-300 text-xs">취소</button>
+          <button id="btn-run-ai" type="button" class="px-3 py-1.5 rounded-lg bg-[#E67E22] text-white text-xs font-semibold">추출 시작</button>
         </div>
       </div>
     </div>
@@ -331,27 +367,12 @@
       pos: 'studyflip_pos_v1'
     };
 
-    const DEMO_SEGMENTS = [
-      { id: 1, start: 0, end: 5, text: "Welcome back to our listening practice session." },
-      { id: 2, start: 5, end: 11, text: "Today we are practicing shadowing, pacing, and A-B looping." },
-      { id: 3, start: 11, end: 18, text: "Load any local audio file with the plus button to extract transcripts." }
-    ];
-
     const state = {
-      tracks: [{
-        id: 'demo-session',
-        title: 'Interview Study Session (Demo Audio)',
-        subtitle: 'English Study • Demo Script Sync',
-        duration: 420,
-        isDemo: true,
-        file: null,
-        url: null,
-        segments: DEMO_SEGMENTS.slice()
-      }],
-      currentTrackIndex: 0,
+      tracks: [],
+      currentTrackIndex: -1,
       isPlaying: false,
       currentTime: 0,
-      duration: 420,
+      duration: 0,
       speed: 1.0,
       offsetMs: 0,
       loopA: null,
@@ -367,7 +388,9 @@
       darkMode: localStorage.getItem(STORAGE_KEYS.dark) === '1',
       aiLoadingKey: null,
       liveNoteOpenKey: null,
-      simTimer: null
+      scriptFilter: localStorage.getItem('studyflip_script_filter_v1') || 'all',
+      aiMode: 'full',
+      aiAbortRequested: false
     };
 
     const $ = (id) => document.getElementById(id);
@@ -494,10 +517,26 @@
     }
 
     function parseSubtitleContent(raw, fallbackDuration = 300) {
-      const text = String(raw || '').replace(/\r\n/g, '\n').trim();
+      const text = String(raw || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
       if (!text) return [];
+
+      // 1) Standard SRT / VTT block parser (handles HH:MM:SS,mmm --> HH:MM:SS,mmm + multiline text)
+      const blocks = text.split(/\n{2,}/);
+      const srtSegments = [];
+      const tcLineRe = /^\s*(?:\d+\s*\n)?(\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?)\s*(?:-->|->|→)\s*(\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?)(?:[^\n]*)\n([\s\S]+)$/;
+      for (const block of blocks) {
+        const bm = block.trim().match(tcLineRe);
+        if (!bm) continue;
+        const start = parseTimecodeToMs(bm[1]) / 1000;
+        const end = Math.max(start + 1, parseTimecodeToMs(bm[2]) / 1000);
+        const body = cleanSegmentText(bm[3].replace(/\n+/g, ' '));
+        if (body) srtSegments.push({ id: srtSegments.length + 1, start, end, text: body });
+      }
+      if (srtSegments.length) return normalizeSegments(srtSegments);
+
+      // 2) Inline / bracketed AI output parser (handles [MM:SS --> MM:SS] text and HH:MM:SS,mmm)
       const segments = [];
-      const regex = /\[{0,2}(\d{1,2}:\d{2}(?:[:.,]\d{1,3})?)\s*(?:-->|->|→|-)\s*(\d{1,2}:\d{2}(?:[:.,]\d{1,3})?)\]{0,2}\s*([^\n\[]*)/g;
+      const regex = /\[{0,2}(\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?)\s*(?:-->|->|→|-)\s*(\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?)\]{0,2}\s*([^\n\[]*)/g;
       let m;
       while ((m = regex.exec(text)) !== null) {
         const start = parseTimecodeToMs(m[1]) / 1000;
@@ -517,7 +556,7 @@
       })));
     }
 
-    async function callGeminiWithAutoModel(apiKey, parts, timeoutMs = 45000) {
+    async function callGeminiWithAutoModel(apiKey, parts, timeoutMs = 45000, onRateLimit = null) {
       let models = ['gemini-2.5-flash', 'gemini-flash-latest'];
       try {
         const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
@@ -532,7 +571,9 @@
       } catch (_) {}
 
       let lastErr = null;
+      let rateLimitHits = 0;
       for (const model of models) {
+        if (state.aiAbortRequested) throw new Error('사용자에 의해 추출이 중단되었습니다.');
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), timeoutMs);
         try {
@@ -544,8 +585,15 @@
           });
           clearTimeout(timer);
           if (res.status === 429) {
+            rateLimitHits += 1;
+            const retryAfterSec = Math.min(30, 5 * rateLimitHits);
             lastErr = new Error(`${model} HTTP 429 (요청 한도 초과)`);
-            await new Promise((r) => setTimeout(r, 1500));
+            if (typeof onRateLimit === 'function') {
+              await onRateLimit(model, retryAfterSec, rateLimitHits);
+            } else {
+              await new Promise((r) => setTimeout(r, retryAfterSec * 1000));
+            }
+            if (rateLimitHits >= 2) break;
             continue;
           }
           if (!res.ok) {
@@ -560,6 +608,7 @@
         } catch (err) {
           clearTimeout(timer);
           lastErr = err;
+          if (state.aiAbortRequested) break;
         }
       }
       throw lastErr || new Error('Gemini API 호출 실패');
@@ -641,6 +690,31 @@
       }
     }
 
+    function updateScriptProgressUI(track) {
+      const segs = track?.segments || [];
+      const total = segs.length;
+      let doneCount = 0;
+      let noteCount = 0;
+      if (track) {
+        segs.forEach((seg) => {
+          const key = `${track.id}:${seg.id}`;
+          if (savedDoneMap[key]) doneCount += 1;
+          if (savedNotesMap[key]) noteCount += 1;
+        });
+      }
+      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+      const lastEnd = total ? fmtTime(segs[total - 1].end) : '0:00';
+      $('progress-done-badge').textContent = `완료 ${doneCount} / ${total} (${pct}%) · 끝 ${lastEnd}`;
+      $('progress-note-badge').textContent = `해설 ${noteCount}개`;
+
+      document.querySelectorAll('.script-filter-btn').forEach((btn) => {
+        const active = btn.dataset.scriptFilter === state.scriptFilter;
+        btn.className = active
+          ? 'script-filter-btn px-1.5 py-0.5 rounded border border-[#E67E22] bg-[#E67E22] text-white font-semibold text-[10px]'
+          : 'script-filter-btn px-1.5 py-0.5 rounded border border-neutral-300 bg-white text-neutral-700 font-semibold text-[10px]';
+      });
+    }
+
     function renderPlaylist() {
       const wrap = $('view-playlist');
       if (!state.tracks.length) {
@@ -649,7 +723,6 @@
       }
       wrap.innerHTML = state.tracks.map((t, idx) => {
         const active = idx === state.currentTrackIndex;
-        const canDelete = state.tracks.length > 1;
         return `
           <div class="px-3 py-2.5 flex items-center gap-2.5 cursor-pointer ${active ? 'row-active' : ''}" data-track-idx="${idx}">
             <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${active ? 'bg-[#E67E22] text-white' : 'bg-neutral-200 text-neutral-700'}">${idx + 1}</div>
@@ -657,7 +730,7 @@
               <div class="text-[13px] font-semibold truncate">${t.title}</div>
               <div class="text-[11px] text-sub truncate">${t.subtitle} • ${fmtTime(t.duration)}</div>
             </div>
-            ${canDelete ? `<button data-del-idx="${idx}" class="px-2 py-1 text-xs text-neutral-400 hover:text-red-500">✕</button>` : ''}
+            <button data-del-idx="${idx}" class="px-2 py-1 text-xs text-neutral-400 hover:text-red-500">✕</button>
           </div>`;
       }).join('');
 
@@ -674,8 +747,13 @@
           const tr = state.tracks[idx];
           if (tr?.url) URL.revokeObjectURL(tr.url);
           state.tracks.splice(idx, 1);
-          if (state.currentTrackIndex >= state.tracks.length) state.currentTrackIndex = 0;
-          loadTrack(state.currentTrackIndex, false);
+          if (!state.tracks.length) {
+            state.currentTrackIndex = -1;
+            loadTrack(-1, false);
+          } else {
+            if (state.currentTrackIndex >= state.tracks.length) state.currentTrackIndex = state.tracks.length - 1;
+            loadTrack(state.currentTrackIndex, false);
+          }
           renderPlaylist();
         });
       });
@@ -685,11 +763,29 @@
       const track = getCurrentTrack();
       const wrap = $('script-list');
       $('font-size-label').textContent = `${state.fontSize}px`;
+      updateScriptProgressUI(track);
+
       if (!track || !track.segments?.length) {
         wrap.innerHTML = `<div class="p-8 text-center text-xs text-sub">스크립트가 없습니다. ⋯ 도구에서 AI 추출, 가져오기 또는 붙여넣기를 이용하세요.</div>`;
         return;
       }
-      wrap.innerHTML = track.segments.map((seg, i) => {
+
+      const filteredEntries = track.segments
+        .map((seg, i) => ({ seg, i }))
+        .filter(({ seg }) => {
+          const noteKey = `${track.id}:${seg.id}`;
+          if (state.scriptFilter === 'incomplete') return !savedDoneMap[noteKey];
+          if (state.scriptFilter === 'noted') return !!savedNotesMap[noteKey];
+          return true;
+        });
+
+      if (!filteredEntries.length) {
+        const label = state.scriptFilter === 'incomplete' ? '미완료 문장이 없습니다.' : '해설이 저장된 문장이 없습니다.';
+        wrap.innerHTML = `<div class="p-8 text-center text-xs text-sub">${label}</div>`;
+        return;
+      }
+
+      wrap.innerHTML = filteredEntries.map(({ seg, i }) => {
         const noteKey = `${track.id}:${seg.id}`;
         const isDone = !!savedDoneMap[noteKey];
         const note = savedNotesMap[noteKey];
@@ -763,7 +859,25 @@
     function updateLoopUI() {
       const hasAB = state.loopActive && state.loopA !== null && state.loopB !== null && state.loopB > state.loopA;
       $('ab-status-pill').classList.toggle('hidden', !hasAB);
-      $('btn-aob').classList.toggle('text-[#E67E22]', hasAB);
+      const liveAob = $('btn-live-aob');
+      if (liveAob) {
+        liveAob.classList.toggle('ring-2', hasAB);
+        liveAob.classList.toggle('ring-amber-300', hasAB);
+        liveAob.classList.toggle('bg-[#D35400]', hasAB);
+        liveAob.classList.toggle('bg-[#E67E22]', !hasAB);
+      }
+      const btnA = $('btn-mark-a');
+      const btnB = $('btn-mark-b');
+      if (btnA) {
+        const hasA = state.loopA !== null;
+        btnA.classList.toggle('bg-orange-100', hasA);
+        btnA.classList.toggle('text-[#D35400]', hasA);
+      }
+      if (btnB) {
+        const hasB = state.loopB !== null && state.loopActive;
+        btnB.classList.toggle('bg-orange-100', hasB);
+        btnB.classList.toggle('text-[#D35400]', hasB);
+      }
       const hl = $('ab-range-highlight');
       if (!hasAB || !state.duration) { hl.classList.add('hidden'); return; }
       hl.classList.remove('hidden');
@@ -789,6 +903,14 @@
         state.activeLineIndex = idx;
         renderScript();
         syncLiveNoteUI();
+        // Auto-scroll SCRIPT tab to active sentence when visible and not paused by manual scroll
+        const isScriptVisible = !$('view-script').classList.contains('hidden');
+        if (isScriptVisible && idx >= 0 && !state.userScrollingScript) {
+          const activeEl = document.querySelector(`[data-seg-idx="${idx}"]`);
+          if (activeEl) {
+            activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }
       }
       if (!segs.length) {
         $('live-line-num').textContent = '#-';
@@ -822,10 +944,13 @@
     }
 
     function applyLoopIfNeeded(rawTime) {
-      if (!state.loopActive || state.loopA === null || state.loopB === null) return false;
+      if (!state.loopActive || state.loopA === null || state.loopB === null || state.loopB <= state.loopA) return false;
       const shifted = getShiftedTime(rawTime);
-      if (shifted >= state.loopB) {
+      if (shifted >= state.loopB - 0.05) {
         seekTo(Math.max(0, state.loopA - state.offsetMs / 1000));
+        if (state.isPlaying && audioEl.paused) {
+          audioEl.play().catch(() => {});
+        }
         return true;
       }
       return false;
@@ -833,53 +958,57 @@
 
     function playAudio() {
       const tr = getCurrentTrack();
-      if (!tr) return;
-      state.isPlaying = true;
-      $('icon-play').classList.add('hidden');
-      $('icon-pause').classList.remove('hidden');
-      if (!tr.isDemo && audioEl.src) {
-        audioEl.playbackRate = state.speed;
-        audioEl.play().catch(() => {});
-      } else {
-        clearInterval(state.simTimer);
-        state.simTimer = setInterval(() => {
-          if (!state.isPlaying) return;
-          let next = state.currentTime + 0.25 * state.speed;
-          if (next >= state.duration) {
-            if (state.isRepeatOne) next = 0;
-            else { pauseAudio(); next = 0; }
-          }
-          state.currentTime = next;
-          if (!applyLoopIfNeeded(next)) updateTimeUI();
-        }, 250);
+      if (!tr || !audioEl.src) {
+        showToast('우측 하단 + 버튼으로 오디오 파일을 먼저 추가하세요.');
+        return;
       }
+      state.isPlaying = true;
+      $('live-icon-play')?.classList.add('hidden');
+      $('live-icon-pause')?.classList.remove('hidden');
+      audioEl.playbackRate = state.speed;
+      audioEl.play().catch(() => {});
     }
 
     function pauseAudio() {
       state.isPlaying = false;
-      $('icon-play').classList.remove('hidden');
-      $('icon-pause').classList.add('hidden');
-      clearInterval(state.simTimer);
+      $('live-icon-play')?.classList.remove('hidden');
+      $('live-icon-pause')?.classList.add('hidden');
       if (!audioEl.paused) audioEl.pause();
     }
 
     function loadTrack(idx, autoPlay = false) {
-      const tr = state.tracks[idx];
-      if (!tr) return;
       pauseAudio();
+      const tr = state.tracks[idx];
+      if (!tr) {
+        state.currentTrackIndex = -1;
+        state.duration = 0;
+        state.currentTime = 0;
+        state.activeLineIndex = -1;
+        state.loopA = null;
+        state.loopB = null;
+        state.loopActive = false;
+        state.liveNoteOpenKey = null;
+        audioEl.removeAttribute('src');
+        $('track-title').textContent = '오디오 파일 없음';
+        $('track-subtitle').textContent = '+ 버튼으로 로컬 오디오를 추가하세요';
+        renderPlaylist();
+        renderScript();
+        updateTimeUI();
+        syncLiveNoteUI();
+        return;
+      }
       state.currentTrackIndex = idx;
       state.loopA = null; state.loopB = null; state.loopActive = false;
       state.liveNoteOpenKey = null;
       tr.segments = normalizeSegments(tr.segments);
       $('track-title').textContent = tr.title;
       $('track-subtitle').textContent = tr.subtitle;
-      $('sim-banner').classList.toggle('hidden', !tr.isDemo);
-      if (!tr.isDemo && tr.url) {
+      if (tr.url) {
         audioEl.src = tr.url;
         audioEl.load();
       } else {
         audioEl.removeAttribute('src');
-        state.duration = tr.duration || 420;
+        state.duration = tr.duration || 0;
       }
       state.currentTime = Number(savedPosMap[tr.id] || 0);
       renderPlaylist();
@@ -942,7 +1071,24 @@
       $('view-script').classList.remove('hidden'); $('view-playlist').classList.add('hidden');
       $('tab-script').classList.add('border-[#E67E22]', 'text-white'); $('tab-playlist').classList.remove('border-[#E67E22]', 'text-white');
     });
-    $('btn-live-open-script').addEventListener('click', () => $('tab-script').click());
+
+    $('btn-live-aob').addEventListener('click', () => {
+      const info = getActiveSegmentInfo();
+      if (!info) return;
+      if (!state.loopActive) {
+        state.loopA = info.seg.start;
+        state.loopB = info.seg.end;
+        state.loopActive = true;
+        seekTo(Math.max(0, info.seg.start - state.offsetMs / 1000));
+        playAudio();
+        showToast(`구간 반복 ON: #${info.idx + 1} (${fmtTime(state.loopA)}~${fmtTime(state.loopB)})`);
+      } else {
+        state.loopActive = false;
+        showToast('A-B 반복 해제');
+      }
+      updateLoopUI();
+    });
+    $('btn-live-play').addEventListener('click', () => state.isPlaying ? pauseAudio() : playAudio());
 
     $('btn-toggle-controls').addEventListener('click', () => {
       state.controlsCollapsed = !state.controlsCollapsed;
@@ -950,10 +1096,49 @@
       $('toggle-controls-label').textContent = state.controlsCollapsed ? '펼치기' : '접기';
     });
 
-    $('btn-play-pause').addEventListener('click', () => state.isPlaying ? pauseAudio() : playAudio());
-    $('btn-quick-sim').addEventListener('click', () => playAudio());
     $('btn-m3').addEventListener('click', () => seekTo(state.currentTime - 3));
     $('btn-p3').addEventListener('click', () => seekTo(state.currentTime + 3));
+
+    $('btn-mark-a').addEventListener('click', () => {
+      if (!getCurrentTrack()) return;
+      if (state.loopA !== null) {
+        state.loopA = null;
+        state.loopB = null;
+        state.loopActive = false;
+        showToast('시작점 A 해제 (A-B 반복 종료)');
+        updateLoopUI();
+        return;
+      }
+      state.loopA = getShiftedTime(state.currentTime);
+      if (state.loopB !== null && state.loopB <= state.loopA) {
+        state.loopB = null;
+        state.loopActive = false;
+      }
+      showToast(`시작점 A 설정: ${fmtTime(state.loopA)}`);
+      updateLoopUI();
+    });
+    $('btn-mark-b').addEventListener('click', () => {
+      if (!getCurrentTrack()) return;
+      if (state.loopActive && state.loopB !== null) {
+        state.loopB = null;
+        state.loopActive = false;
+        showToast('끝점 B 해제 (A-B 반복 중지)');
+        updateLoopUI();
+        return;
+      }
+      if (state.loopA === null) state.loopA = 0;
+      const b = getShiftedTime(state.currentTime);
+      if (b <= state.loopA) {
+        showToast('B 지점은 A 지점보다 뒤여야 합니다.');
+        return;
+      }
+      state.loopB = b;
+      state.loopActive = true;
+      seekTo(Math.max(0, state.loopA - state.offsetMs / 1000));
+      playAudio();
+      showToast(`구간 반복: ${fmtTime(state.loopA)} ~ ${fmtTime(state.loopB)}`);
+      updateLoopUI();
+    });
     $('seek-slider').addEventListener('input', (e) => seekTo(Number(e.target.value)));
 
     $('btn-prev-track').addEventListener('click', () => {
@@ -992,22 +1177,6 @@
     $('btn-jump-up').addEventListener('click', () => jumpLine(-1));
     $('btn-jump-down').addEventListener('click', () => jumpLine(1));
 
-    $('btn-aob').addEventListener('click', () => {
-      if (!getCurrentTrack()) return;
-      if (!state.loopActive) {
-        const seg = getCurrentTrack().segments?.[state.activeLineIndex];
-        const base = getShiftedTime(state.currentTime);
-        state.loopA = seg ? seg.start : base;
-        state.loopB = seg ? seg.end : Math.min(state.duration, base + 6);
-        state.loopActive = true;
-        showToast(`A-B 반복: ${fmtTime(state.loopA)} ~ ${fmtTime(state.loopB)}`);
-      } else {
-        state.loopActive = false;
-        showToast('A-B 반복 해제');
-      }
-      updateLoopUI();
-    });
-
     $('btn-live-note').addEventListener('click', () => {
       const info = getActiveSegmentInfo();
       if (!info) return;
@@ -1042,11 +1211,6 @@
 
     $('btn-font-minus').addEventListener('click', () => { state.fontSize = Math.max(11, state.fontSize - 1); localStorage.setItem(STORAGE_KEYS.font, state.fontSize); renderScript(); });
     $('btn-font-plus').addEventListener('click', () => { state.fontSize = Math.min(20, state.fontSize + 1); localStorage.setItem(STORAGE_KEYS.font, state.fontSize); renderScript(); });
-
-    $('btn-jump-current-sentence').addEventListener('click', () => {
-      const el = document.querySelector(`[data-seg-idx="${state.activeLineIndex}"]`);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
 
     $('btn-paste-sub').addEventListener('click', () => $('paste-modal').classList.remove('hidden'));
     $('btn-close-paste').addEventListener('click', () => $('paste-modal').classList.add('hidden'));
@@ -1131,6 +1295,237 @@
         updateTimeUI();
       }
     });
+
+    document.querySelectorAll('.script-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.scriptFilter = btn.dataset.scriptFilter || 'all';
+        localStorage.setItem('studyflip_script_filter_v1', state.scriptFilter);
+        renderScript();
+      });
+    });
+
+    $('btn-jump-current-sentence').addEventListener('click', () => {
+      state.userScrollingScript = false;
+      $('btn-jump-current-sentence').classList.add('hidden');
+      const track = getCurrentTrack();
+      const segs = track?.segments || [];
+      const curSeg = segs[state.activeLineIndex];
+      if (curSeg && state.scriptFilter !== 'all') {
+        const noteKey = `${track.id}:${curSeg.id}`;
+        const visible = state.scriptFilter === 'incomplete' ? !savedDoneMap[noteKey] : !!savedNotesMap[noteKey];
+        if (!visible) {
+          state.scriptFilter = 'all';
+          localStorage.setItem('studyflip_script_filter_v1', 'all');
+          renderScript();
+          showToast('현재 문장을 보기 위해 전체 필터로 전환했습니다.');
+        }
+      }
+      const el = document.querySelector(`[data-seg-idx="${state.activeLineIndex}"]`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    // Pause auto-scroll briefly when user manually scrolls the script tab
+    $('tab-main').addEventListener('touchstart', () => {
+      if ($('view-script').classList.contains('hidden')) return;
+      state.userScrollingScript = true;
+      $('btn-jump-current-sentence').classList.remove('hidden');
+      clearTimeout(state._scrollResumeTimer);
+      state._scrollResumeTimer = setTimeout(() => {
+        state.userScrollingScript = false;
+        $('btn-jump-current-sentence').classList.add('hidden');
+      }, 6000);
+    }, { passive: true });
+    $('tab-main').addEventListener('wheel', () => {
+      if ($('view-script').classList.contains('hidden')) return;
+      state.userScrollingScript = true;
+      $('btn-jump-current-sentence').classList.remove('hidden');
+      clearTimeout(state._scrollResumeTimer);
+      state._scrollResumeTimer = setTimeout(() => {
+        state.userScrollingScript = false;
+        $('btn-jump-current-sentence').classList.add('hidden');
+      }, 6000);
+    }, { passive: true });
+
+    function setAiMode(mode) {
+      state.aiMode = mode || 'full';
+      document.querySelectorAll('.ai-mode-btn').forEach((btn) => {
+        const active = btn.dataset.aiMode === state.aiMode;
+        btn.className = active
+          ? 'ai-mode-btn px-2 py-1.5 rounded-lg border border-[#E67E22] bg-orange-50 text-[#D35400] font-semibold'
+          : 'ai-mode-btn px-2 py-1.5 rounded-lg border border-neutral-300 bg-white text-neutral-700 font-medium';
+      });
+      $('ai-range-inputs').classList.toggle('hidden', state.aiMode !== 'range');
+    }
+
+    function parseMmSsToSec(raw) {
+      const str = String(raw || '').trim();
+      const parts = str.split(':').map(Number);
+      if (!parts.length || parts.some(Number.isNaN)) return NaN;
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      return parts[0];
+    }
+
+    function detectMissingChunks(segments, totalDur, chunkSec = 240) {
+      const segs = normalizeSegments(segments);
+      const totalChunks = Math.ceil(totalDur / chunkSec);
+      const chunks = [];
+      for (let c = 0; c < totalChunks; c++) {
+        const startS = c * chunkSec;
+        const endS = Math.min(totalDur, (c + 1) * chunkSec);
+        const inChunk = segs.filter((s) => s.end > startS + 2 && s.start < endS - 2);
+        let hasLargeGap = false;
+        if (inChunk.length > 0) {
+          if (inChunk[0].start - startS > 45) hasLargeGap = true;
+          for (let k = 1; k < inChunk.length; k++) {
+            if (inChunk[k].start - inChunk[k - 1].end > 45) hasLargeGap = true;
+          }
+          if (endS - inChunk[inChunk.length - 1].end > 45 && c < totalChunks - 1) hasLargeGap = true;
+        }
+        if (inChunk.length === 0 || hasLargeGap) {
+          chunks.push({ index: c, totalChunks, startS, endS });
+        }
+      }
+      return chunks;
+    }
+
+    function mergeSegmentsInWindow(existing, incoming, startS, endS, replaceWindow) {
+      const base = replaceWindow
+        ? (existing || []).filter((s) => s.end <= startS || s.start >= endS)
+        : (existing || []).slice();
+      return normalizeSegments([...base, ...(incoming || [])]);
+    }
+
+    async function waitWithCountdown(seconds, statusEl, prefixMsg) {
+      for (let rem = seconds; rem > 0; rem--) {
+        if (state.aiAbortRequested) throw new Error('사용자에 의해 추출이 중단되었습니다.');
+        statusEl.textContent = `${prefixMsg}\nHTTP 429 한도 초과 — ${rem}초 후 자동 재시도 (중단 가능)`;
+        await new Promise((r) => setTimeout(r, 1000));
+      }
+    }
+
+    document.querySelectorAll('.ai-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setAiMode(btn.dataset.aiMode));
+    });
+
+    $('btn-ai-extract').addEventListener('click', () => {
+      syncApiKeyUI();
+      setAiMode(state.aiMode);
+      const dur = Math.max(60, getCurrentTrack()?.duration || state.duration || 240);
+      $('ai-range-start').value = '00:00';
+      $('ai-range-end').value = fmtTime(Math.min(dur, 240)).replace(/^(\d):/, '0$1:');
+      $('ai-status').classList.add('hidden');
+      $('btn-stop-ai').classList.add('hidden');
+      $('ai-modal').classList.remove('hidden');
+    });
+    $('btn-close-ai').addEventListener('click', () => { state.aiAbortRequested = true; $('ai-modal').classList.add('hidden'); });
+    $('btn-cancel-ai').addEventListener('click', () => { state.aiAbortRequested = true; $('ai-modal').classList.add('hidden'); });
+    $('btn-stop-ai').addEventListener('click', () => {
+      state.aiAbortRequested = true;
+      $('btn-stop-ai').disabled = true;
+      showToast('현재 구간 완료 후 중단합니다...');
+    });
+
+    $('btn-run-ai').addEventListener('click', async () => {
+      const tr = getCurrentTrack();
+      if (!tr || tr.isDemo || !tr.file) { showToast('로컬 오디오 파일을 먼저 추가하세요.'); return; }
+      const inputKey = $('ai-api-key').value.trim();
+      const apiKey = inputKey || getApiKey();
+      if (!apiKey) { showToast('Gemini API 키를 입력하세요.'); return; }
+      if (inputKey) { localStorage.setItem(STORAGE_KEYS.apiKey, inputKey); syncApiKeyUI(); }
+
+      const totalDur = Math.max(60, tr.duration || state.duration || 240);
+      const chunkSec = 240;
+      let targetChunks = [];
+
+      if (state.aiMode === 'range') {
+        const startS = parseMmSsToSec($('ai-range-start').value);
+        const endS = parseMmSsToSec($('ai-range-end').value);
+        if (!Number.isFinite(startS) || !Number.isFinite(endS) || endS <= startS) {
+          showToast('올바른 시작/종료 시간(MM:SS)을 입력하세요.');
+          return;
+        }
+        targetChunks = [{ index: 0, totalChunks: 1, startS: Math.min(startS, totalDur), endS: Math.min(endS, totalDur), isRange: true }];
+      } else if (state.aiMode === 'missing') {
+        targetChunks = detectMissingChunks(tr.segments, totalDur, chunkSec);
+        if (!targetChunks.length) {
+          showToast('누락된 4분 구간이 없습니다.');
+          return;
+        }
+      } else {
+        const totalChunks = Math.ceil(totalDur / chunkSec);
+        for (let c = 0; c < totalChunks; c++) {
+          targetChunks.push({
+            index: c,
+            totalChunks,
+            startS: c * chunkSec,
+            endS: Math.min(totalDur, (c + 1) * chunkSec),
+            isRange: false
+          });
+        }
+      }
+
+      const statusEl = $('ai-status');
+      statusEl.classList.remove('hidden');
+      $('btn-run-ai').disabled = true;
+      $('btn-stop-ai').classList.remove('hidden');
+      $('btn-stop-ai').disabled = false;
+      state.aiAbortRequested = false;
+
+      let workingSegments = normalizeSegments(tr.segments);
+      if (state.aiMode === 'full') workingSegments = [];
+
+      try {
+        statusEl.textContent = tr.file.size > 5 * 1024 * 1024 ? 'Gemini Files API 업로드 중...' : '오디오 인코딩 중...';
+        const mediaPart = tr.file.size > 5 * 1024 * 1024
+          ? await uploadToGeminiFilesApi(apiKey, tr.file)
+          : await fileToInlinePart(tr.file);
+
+        for (let i = 0; i < targetChunks.length; i++) {
+          if (state.aiAbortRequested) break;
+          const ch = targetChunks[i];
+          const progressLabel = `구간 ${i + 1}/${targetChunks.length} 추출 중 (${fmtTime(ch.startS)} ~ ${fmtTime(ch.endS)})...`;
+          statusEl.textContent = progressLabel;
+          const prompt = `이 오디오의 ${fmtTime(ch.startS)}부터 ${fmtTime(ch.endS)} 구간만 한 문장씩 [MM:SS --> MM:SS] 문장 형식으로 추출하세요. 구간 밖 내용은 제외하세요.`;
+
+          const raw = await callGeminiWithAutoModel(
+            apiKey,
+            [mediaPart, { text: prompt }],
+            45000,
+            async (_model, retrySec) => {
+              await waitWithCountdown(retrySec, statusEl, progressLabel);
+            }
+          );
+
+          const parsed = parseSubtitleContent(raw, ch.endS - ch.startS)
+            .filter((s) => s.start >= ch.startS - 5 && s.start <= ch.endS + 5);
+
+          const replaceWindow = state.aiMode === 'range' || state.aiMode === 'missing';
+          workingSegments = mergeSegmentsInWindow(workingSegments, parsed, ch.startS, ch.endS, replaceWindow);
+          tr.segments = workingSegments;
+          saveTrackSegments(tr);
+          renderScript();
+          updateTimeUI();
+        }
+
+        if (state.aiAbortRequested) {
+          showToast(`추출 중단됨 (저장된 ${tr.segments.length}문장 유지)`);
+        } else {
+          showToast(`AI 추출 완료 (${tr.segments.length}문장)`);
+          $('ai-modal').classList.add('hidden');
+        }
+      } catch (err) {
+        tr.segments = workingSegments;
+        saveTrackSegments(tr);
+        renderScript();
+        updateTimeUI();
+        statusEl.textContent = `오류: ${err.message}\n(이미 추출된 ${tr.segments.length}문장은 보존되었습니다. '누락만' 모드로 이어서 시도해 보세요.)`;
+      } finally {
+        state.aiAbortRequested = false;
+        $('btn-run-ai').disabled = false;
+        $('btn-stop-ai').classList.add('hidden');
+      }
+    });
     audioEl.addEventListener('timeupdate', () => {
       state.currentTime = audioEl.currentTime;
       const tr = getCurrentTrack();
@@ -1141,58 +1536,18 @@
       if (!applyLoopIfNeeded(state.currentTime)) updateTimeUI();
     });
 
-    $('btn-ai-extract').addEventListener('click', () => {
-      syncApiKeyUI();
-      $('ai-status').classList.add('hidden');
-      $('ai-modal').classList.remove('hidden');
-    });
-    $('btn-close-ai').addEventListener('click', () => $('ai-modal').classList.add('hidden'));
-    $('btn-cancel-ai').addEventListener('click', () => $('ai-modal').classList.add('hidden'));
-
-    $('btn-run-ai').addEventListener('click', async () => {
-      const tr = getCurrentTrack();
-      if (!tr || tr.isDemo || !tr.file) { showToast('로컬 오디오 파일을 먼저 추가하세요.'); return; }
-      const inputKey = $('ai-api-key').value.trim();
-      const apiKey = inputKey || getApiKey();
-      if (!apiKey) { showToast('Gemini API 키를 입력하세요.'); return; }
-      if (inputKey) { localStorage.setItem(STORAGE_KEYS.apiKey, inputKey); syncApiKeyUI(); }
-
-      const statusEl = $('ai-status');
-      statusEl.classList.remove('hidden');
-      $('btn-run-ai').disabled = true;
-
-      try {
-        statusEl.textContent = tr.file.size > 5 * 1024 * 1024 ? 'Gemini Files API 업로드 중...' : '오디오 인코딩 중...';
-        const mediaPart = tr.file.size > 5 * 1024 * 1024
-          ? await uploadToGeminiFilesApi(apiKey, tr.file)
-          : await fileToInlinePart(tr.file);
-
-        const totalDur = Math.max(60, tr.duration || state.duration || 240);
-        const chunkSec = 240;
-        const chunks = Math.ceil(totalDur / chunkSec);
-        const collected = [];
-
-        for (let c = 0; c < chunks; c++) {
-          const startS = c * chunkSec;
-          const endS = Math.min(totalDur, (c + 1) * chunkSec);
-          statusEl.textContent = `구간 ${c + 1}/${chunks} 추출 중 (${fmtTime(startS)} ~ ${fmtTime(endS)})...`;
-          const prompt = `이 오디오의 ${fmtTime(startS)}부터 ${fmtTime(endS)} 구간만 한 문장씩 [MM:SS --> MM:SS] 문장 형식으로 추출하세요. 구간 밖 내용은 제외하세요.`;
-          const raw = await callGeminiWithAutoModel(apiKey, [mediaPart, { text: prompt }], 45000);
-          const parsed = parseSubtitleContent(raw, endS - startS)
-            .filter((s) => s.start >= startS - 5 && s.start <= endS + 5);
-          collected.push(...parsed);
-          tr.segments = normalizeSegments(collected);
-          saveTrackSegments(tr);
-          renderScript();
-          updateTimeUI();
-        }
-        showToast(`AI 추출 완료 (${tr.segments.length}문장)`);
-        $('ai-modal').classList.add('hidden');
-      } catch (err) {
-        statusEl.textContent = `오류: ${err.message}`;
-      } finally {
-        $('btn-run-ai').disabled = false;
+    audioEl.addEventListener('ended', () => {
+      if (state.loopActive && state.loopA !== null && state.loopB !== null && state.loopB > state.loopA) {
+        seekTo(Math.max(0, state.loopA - state.offsetMs / 1000));
+        audioEl.play().catch(() => {});
+        return;
       }
+      if (state.isRepeatOne) {
+        seekTo(0);
+        audioEl.play().catch(() => {});
+        return;
+      }
+      pauseAudio();
     });
 
     try {
@@ -1203,7 +1558,7 @@
 
     applyDarkMode();
     syncApiKeyUI();
-    loadTrack(0, false);
+    loadTrack(-1, false);
   </script>
 </body>
 </html>
